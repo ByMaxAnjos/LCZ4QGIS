@@ -1,0 +1,25 @@
+name: Release
+# Push a tag such as v0.1.1: builds the zip, creates the GitHub release and uploads to plugins.qgis.org.
+# Secrets needed (repository settings): OSGEO_USERNAME, OSGEO_PASSWORD.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install qgis-plugin-ci
+      - name: Release
+        run: |
+          qgis-plugin-ci release "${GITHUB_REF_NAME}" \
+            --github-token "${{ secrets.GITHUB_TOKEN }}" \
+            --osgeo-username "${{ secrets.OSGEO_USERNAME }}" \
+            --osgeo-password "${{ secrets.OSGEO_PASSWORD }}" \
+            --allow-uncommitted-changes

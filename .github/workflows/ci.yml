@@ -1,0 +1,27 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install LCZ4py and test tools
+        run: pip install "LCZ4py>=0.2" pytest ruff
+      - run: ruff check .
+      - run: pytest -q   # runner + specs vs. the installed LCZ4py signatures (no QGIS needed)
+
+  py39-syntax:   # QGIS 3.x embeds Python 3.9: everything but runner.py must compile there
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.9" }
+      - run: |
+          for f in lcz4qgis/*.py; do
+            [ "$f" = lcz4qgis/runner.py ] || python -m py_compile "$f"
+          done

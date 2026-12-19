@@ -1,0 +1,17 @@
+[general]
+name=LCZ4QGIS
+qgisMinimumVersion=3.34
+supportsQt6=True
+description=Local Climate Zone tools for QGIS, powered by LCZ4py
+about=Exposes the LCZ4py package (LCZ maps, morphological parameters, LST, spectral indices, gridded climate data, UHI, interpolation, UTCI, SPI/SPEI) as Processing algorithms. LCZ4py runs in a separate Python environment (managed with uv, or your own), so it never conflicts with QGIS.
+version=0.1.0
+author=Max Anjos
+email=max.anjos@ufrn.br
+repository=https://github.com/ByMaxAnjos/LCZ4QGIS
+tracker=https://github.com/ByMaxAnjos/LCZ4QGIS/issues
+homepage=https://github.com/ByMaxAnjos/LCZ4QGIS
+hasProcessingProvider=yes
+experimental=True
+tags=lcz,local climate zone,urban heat island,climate,processing
+icon=icons/lcz.svg
+changelog=0.1.0 - first release
