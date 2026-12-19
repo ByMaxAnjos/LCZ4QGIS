@@ -16,7 +16,7 @@ jobs:
       - run: pytest -q   # runner + specs vs. the installed LCZ4py signatures (no QGIS needed)
 
   py39-syntax:   # QGIS 3.x embeds Python 3.9: everything but runner.py must compile there
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04   # newer images have no Python 3.9 build
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
