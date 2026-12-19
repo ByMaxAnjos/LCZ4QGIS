@@ -4,12 +4,16 @@ QGIS plugin that exposes **[LCZ4py](https://github.com/ByMaxAnjos/LCZ4py)** (Loc
 algorithms: Toolbox, batch mode, Model Designer, `qgis_process` and the Python console all work out of the box.
 
 ## Documentation
-- **[Function guide](docs/ALGORITHMS.md)** — plain-language guide to all 41 tools: when to use each one, a step-by-step QGIS example,
-  what the output means, key terms explained, related tools, and links to LCZ4py source code, English and Portuguese tutorial
-  notebooks, and reference datasets.
-- The same guide appears in the **Help** panel of every algorithm in the QGIS Processing Toolbox.
-- The Markdown guide is generated from `lcz4qgis/docs.py` (the single source of truth for in-plugin help) with
-  `python3 tools/build_docs.py`.
+- **[Manual do LCZ4QGIS (HTML)](manual/index.html)** and **[PDF](manual/LCZ4QGIS-Manual.pdf)** (Portuguese, A4):
+  installation, fundamentals, eight guided QGIS tracks, reference for all 41 tools, batch/Model Designer/CLI/Python recipes,
+  troubleshooting, best practices, glossary and references. Built on the LCZ visual template; self-contained HTML with local CSS/JS/assets.
+- **[Function guide](docs/ALGORITHMS.md)** (English) — plain-language reference for all 41 tools; the same text appears in the
+  **Help** panel of every algorithm in the QGIS Processing Toolbox.
+- Regenerate after changing tools or help text:
+  ```bash
+  python3 tools/build_docs.py   # regenerate docs/ALGORITHMS.md from lcz4qgis/docs.py (also the in-plugin help source)
+  python3 manual/build.py       # regenerate manual/index.html + manual/LCZ4QGIS-Manual.pdf (needs playwright)
+  ```
 
 ## How it works
 QGIS 3.x ships Python 3.9 while LCZ4py needs 3.10+ and a different GDAL stack, so the plugin never imports it.

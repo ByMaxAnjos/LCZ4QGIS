@@ -9,6 +9,7 @@ ignore = ["E743"]  # O() is the output helper of the specs DSL
 
 [tool.ruff.lint.per-file-ignores]
 "lcz4qgis/docs.py" = ["E501"]  # documentation prose is kept as complete sentences, not wrapped fragments
+"manual/*.py" = ["E501"]      # the manual keeps prose and HTML paragraphs whole
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
