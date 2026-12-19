@@ -283,14 +283,14 @@ Downloads the Meta/WRI global canopy-height map (CHM v2) clipped to your city or
 
 Deletes the local LCZ4py cache of geocoded boundaries and clipped rasters.
 
-**When to use it.** Use this when a cached study area seems outdated or corrupted, or when you need disk space. It does not change your settings, LCZ maps or results. Run it with no inputs; the next download simply fetches the data again.
+**When to use it.** Use this when a cached study-area boundary or clipped map seems outdated, or when you want to force a city map to be downloaded again. It does not change your settings, saved LCZ maps or results, and it takes no inputs.
 
-**Example — Start from a clean cache**
+**Example — Force a fresh download of a city map**
 
 1. Make sure the outputs you want to keep are saved in your project folder, not only in the cache.
 2. Run Clear LCZ4py cache with no inputs.
 
-**What you get.** Cached boundaries and clipped rasters in ~/.lcz4r_cache are removed. The next download tool will need internet access again and may take longer than a cached run.
+**What you get.** The study_area_* and clipped_* files in the root of ~/.lcz4r_cache are removed. Other caches (LST stacks, gridded data, UCP) are not removed by this tool; delete those files or subfolders by hand if needed. The next map download needs internet access and may take longer than a cached run.
 
 **Key terms.**
 
@@ -352,7 +352,7 @@ Calculates the area and percentage share of each LCZ class and draws a bar, pie 
 2. Set Chart type to bar (or pie / donut) and tick Use colour-blind palette if needed.
 3. Set paths for Table (CSV) and Figure (PNG), then click Run.
 
-**What you get.** A CSV table with area (km²) and share (%) for every LCZ class present, plus a chart using the LCZ colours. Uses pixels inside the map extent; areas are planar, so a projected CRS gives the most accurate values.
+**What you get.** A CSV table with area (km²) and share (%) for every LCZ class present, plus a chart using the LCZ colours. For geographic rasters, cell area is computed from each row's true latitude; for projected rasters, from the pixel size in the CRS unit.
 
 **Key terms.**
 
@@ -374,7 +374,7 @@ Calculates the area and percentage share of each LCZ class and draws a bar, pie 
 
 Plots maps of the LCZ parameter stack created by Get LCZ parameters, or comparison charts for a spectral-index stack.
 
-**When to use it.** Use this after Get LCZ parameters to visualise one parameter, a chosen subset, or all parameters. The Map chart type is the normal workflow for parameter stacks. For scatter, radar and correlation statistics of spectral indices, use Statistics of spectral indices per LCZ instead, because those charts also need the LCZ map and LCZ4QGIS exposes them there.
+**When to use it.** Use this after Get LCZ parameters to visualise one parameter, a chosen subset, or all parameters. The Map chart type is the workflow supported in this QGIS dialog. The scatter, radar and correlation chart types in LCZ4py require extra arguments (an LCZ map and, for scatter, the two indices) that this version of the dialog does not expose; use LCZ4py directly from Python for those charts.
 
 **Example — Map sky view factor for a city**
 

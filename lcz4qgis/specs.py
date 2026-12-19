@@ -96,7 +96,7 @@ SPECS = [
                  P("number", "RES", "Resolution (m)", default=10.0, adv=True)],
          outputs=[O("OUTPUT", "Canopy height", "raster", ".")]),
     dict(func="lcz_clear_cache", group=G1, title="Clear LCZ4py cache",
-         help="Delete the local LCZ4py cache (geocoded boundaries and clipped rasters in ~/.lcz4r_cache).",
+         help="Delete cached study-area boundaries and clipped maps (study_area_*, clipped_*) from ~/.lcz4r_cache. Other caches remain.",
          params=[], outputs=[]),
 
     # ------------------------------------------------- 2 visualise / area ----
@@ -117,7 +117,7 @@ SPECS = [
          outputs=[tab(attr="df"), fig(attr="fig")]),
     dict(func="lcz_plot_parameters", group=G2, title="Plot LCZ morphological parameters",
          help="Map a parameter stack from 'Get LCZ parameters', or chart a spectral-index stack. "
-              "For scatter, radar and correlation use 'Statistics of spectral indices per LCZ'.",
+              "In this dialog use Chart type = map; scatter, radar and correlation need extra LCZ4py arguments not exposed here.",
          params=[P("raster", "STACK", "Parameters stack", kw="x"),
                  P("multienum", "ISELECT", "Parameters (none selected = all)", options=PARAM_NAMES, optional=True),
                  P("bool", "ALL_PARAMS", "Plot all parameters", default=False),

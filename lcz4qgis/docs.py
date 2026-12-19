@@ -293,13 +293,13 @@ DOCS = {
     },
     "lcz_clear_cache": {
         "summary": "Deletes the local LCZ4py cache of geocoded boundaries and clipped rasters.",
-        "when": "Use this when a cached study area seems outdated or corrupted, or when you need disk space. It does not change your settings, LCZ maps or results. Run it with no inputs; the next download simply fetches the data again.",
-        "example_title": "Start from a clean cache",
+        "when": "Use this when a cached study-area boundary or clipped map seems outdated, or when you want to force a city map to be downloaded again. It does not change your settings, saved LCZ maps or results, and it takes no inputs.",
+        "example_title": "Force a fresh download of a city map",
         "example": [
             "Make sure the outputs you want to keep are saved in your project folder, not only in the cache.",
             "Run Clear LCZ4py cache with no inputs.",
         ],
-        "result": "Cached boundaries and clipped rasters in ~/.lcz4r_cache are removed. The next download tool will need internet access again and may take longer than a cached run.",
+        "result": "The study_area_* and clipped_* files in the root of ~/.lcz4r_cache are removed. Other caches (LST stacks, gridded data, UCP) are not removed by this tool; delete those files or subfolders by hand if needed. The next map download needs internet access and may take longer than a cached run.",
         "terms": ["Cache"],
         "related": ["lcz_get_map", "lcz_get_lst", "lcz_grid_chirps"],
         "links": [
@@ -335,7 +335,7 @@ DOCS = {
             "Set Chart type to bar (or pie / donut) and tick Use colour-blind palette if needed.",
             "Set paths for Table (CSV) and Figure (PNG), then click Run.",
         ],
-        "result": "A CSV table with area (km²) and share (%) for every LCZ class present, plus a chart using the LCZ colours. Uses pixels inside the map extent; areas are planar, so a projected CRS gives the most accurate values.",
+        "result": "A CSV table with area (km²) and share (%) for every LCZ class present, plus a chart using the LCZ colours. For geographic rasters, cell area is computed from each row's true latitude; for projected rasters, from the pixel size in the CRS unit.",
         "terms": ["LCZ map", "Colour-blind palette", "CRS"],
         "related": ["lcz_plot_map", "plot_lcz_relationship", "lcz_cal_indices"],
         "links": [
@@ -344,7 +344,7 @@ DOCS = {
     },
     "lcz_plot_parameters": {
         "summary": "Plots maps of the LCZ parameter stack created by Get LCZ parameters, or comparison charts for a spectral-index stack.",
-        "when": "Use this after Get LCZ parameters to visualise one parameter, a chosen subset, or all parameters. The Map chart type is the normal workflow for parameter stacks. For scatter, radar and correlation statistics of spectral indices, use Statistics of spectral indices per LCZ instead, because those charts also need the LCZ map and LCZ4QGIS exposes them there.",
+        "when": "Use this after Get LCZ parameters to visualise one parameter, a chosen subset, or all parameters. The Map chart type is the workflow supported in this QGIS dialog. The scatter, radar and correlation chart types in LCZ4py require extra arguments (an LCZ map and, for scatter, the two indices) that this version of the dialog does not expose; use LCZ4py directly from Python for those charts.",
         "example_title": "Map sky view factor for a city",
         "example": [
             "Connect the GeoTIFF produced by Get LCZ parameters to Parameters stack.",
