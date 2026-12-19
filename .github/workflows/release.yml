@@ -1,10 +1,11 @@
 name: Release
-# Push a tag such as v0.2.0: builds lcz4qgis-<version>.zip and creates the GitHub release with the zip attached.
+# Publish a GitHub release (e.g. `gh release create v0.2.0 --generate-notes`): builds lcz4qgis-<version>.zip and
+# attaches it to that release (qgis-plugin-ci needs the release to exist already).
 # If the repository secrets OSGEO_USERNAME and OSGEO_PASSWORD exist, it also uploads to plugins.qgis.org;
 # without them that step is skipped (upload the zip by hand at https://plugins.qgis.org/plugins/add/).
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: write
