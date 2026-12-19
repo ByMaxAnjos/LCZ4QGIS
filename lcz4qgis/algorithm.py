@@ -297,7 +297,7 @@ class LCZAlgorithm(QgsProcessingAlgorithm):
                     kwargs[kw] = v
             elif k == "auth":
                 cred = self._auth(parameters, key, context)
-                for kwarg, field in p["secrets"].items():
+                for kwarg, field in p["secrets"]:
                     secrets[kwarg] = cred.get(field, "")
         outputs, wanted = [], {}
         for o in self.spec["outputs"]:

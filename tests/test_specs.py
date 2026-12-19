@@ -11,7 +11,7 @@ import specs  # noqa: E402
 LCZ4py = pytest.importorskip("LCZ4py")
 SPECS = specs.SPECS
 EXTRA_KW = {"auth": (), "stations": ("data_frame", "var", "station_id"), "city_or_roi": ("city", "roi")}
-SECRETS = lambda p: list(p.get("secrets", {}))  # noqa: E731
+SECRETS = lambda p: [k for k, _ in p.get("secrets", ())]  # noqa: E731
 
 
 def kwargs_of(spec):
