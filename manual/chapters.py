@@ -47,7 +47,7 @@ SOBRE = """
   <li><strong>Primeiros passos</strong>: instalação, configuração do ambiente e um mapa LCZ completo em poucos minutos.</li>
   <li><strong>Fundamentos</strong>: classes LCZ, mapas, dados de estações, grades, CRS e a diferença entre temperatura do ar, LST, ICU e SUHI.</li>
   <li><strong>Trilhas de aprendizagem</strong>: oito roteiros com dados e valores de exemplo, do mapa básico à seca e à interpolação.</li>
-  <li><strong>Referência</strong>: as 41 ferramentas, com finalidade, exemplos no QGIS, saída esperada e links para código-fonte e cadernos de LCZ4py.</li>
+  <li><strong>Referência</strong>: as 41 ferramentas, com finalidade, todos os parâmetros de entrada e avançados, parâmetros gerados em cada saída, exemplos no QGIS e links para código-fonte e cadernos de LCZ4py.</li>
   <li><strong>Uso avançado</strong>: lote, Model Designer, linha de comando, console Python, relatórios, solução de problemas e boas práticas.</li>
   <li><strong>Apêndices</strong>: glossário, referências, matriz de ferramentas, famílias de parâmetros e nomes das classes.</li>
 </ul>
@@ -59,7 +59,7 @@ SOBRE = """
 """
 
 APRESENTACAO = """
-<p>O LCZ4QGIS reúne 41 algoritmos de Processamento em dez grupos. Cada algoritmo executa uma função do LCZ4py em um ambiente Python separado e devolve ao QGIS arquivos prontos para visualização e análise: GeoTIFF, GeoPackage, CSV, PNG e relatórios HTML.</p>
+<p>O LCZ4QGIS reúne 41 algoritmos de Processamento em nove grupos. Cada algoritmo executa uma função do LCZ4py em um ambiente Python separado e devolve ao QGIS arquivos prontos para visualização e análise: GeoTIFF, GeoPackage, CSV, PNG e relatórios HTML.</p>
 
 <p>A lista cobre aquisição de mapas LCZ, estatísticas de área, parâmetros morfológicos, Parâmetros do Dossel Urbano (UCP), imagens de satélite, índices espectrais, dados climáticos em grade, séries temporais de estações, ilha de calor urbana, interpolação espacial, conforto térmico, calor antropogênico e índices de seca.</p>
 
@@ -82,16 +82,15 @@ APRESENTACAO = """
 """ + table(
     ["Grupo", "O que resolve", "Exemplos de ferramentas"],
     [
-        ["1 · LCZ maps", "Obter mapas LCZ prontos ou do LCZ Generator.", "Get LCZ map (global), Get LCZ map (LCZ Generator), Get canopy height"],
+        ["1 · LCZ maps", "Obter mapas LCZ prontos ou do LCZ Generator.", "Get LCZ map (global), Get LCZ map (LCZ Generator)"],
         ["2 · Visualisation and area", "Mapear, calcular áreas e comparar variáveis entre classes.", "Plot LCZ map, Calculate area per LCZ class, Plot LCZ vs. continuous variable"],
         ["3 · Morphological parameters", "Obter parâmetros LCZ da literatura e UCP observados.", "Get LCZ parameters, Get Urban Canopy Parameters"],
         ["4 · Remote sensing", "Baixar LST e imagens Sentinel-2/Landsat; calcular índices.", "Get land surface temperature, Get Planetary Computer imagery, Compute spectral indices"],
-        ["5 · Gridded climate and environment", "Trazer chuva, clima, seca e poluição para a grade LCZ.", "CHIRPS rainfall, ERA5-Land, PDSI, GHAP, MERRA-2, Statistics of a gridded stack"],
+        ["5 · Gridded climate and environment", "Trazer altura de dossel, chuva, clima, seca e poluição para a grade LCZ.", "Get canopy height, CHIRPS rainfall, ERA5-Land, PDSI, GHAP, MERRA-2, Statistics of a gridded stack"],
         ["6 · Time series and anomalies", "Analisar séries e anomalias de estações.", "LCZ time series, Temperature anomalies per LCZ, Anomaly map"],
         ["7 · Urban heat island", "Calcular ICU de dossel e ICU de superfície.", "Air UHI intensity, Surface UHI (LST-based)"],
         ["8 · Interpolation and geostatistics", "Interpolar, validar e mapear superfícies.", "Variogram, Interpolate air temperature, Evaluate interpolation, Plot interpolated map"],
-        ["9 · Climate metrics and comfort", "Calcular DTR, graus-hora, UTCI e calor antropogênico.", "Diurnal temperature range, Degree hours, Thermal comfort (UTCI), Anthropogenic heat flux"],
-        ["10 · Drought indices", "Calcular SPI e SPEI.", "SPI, SPEI"],
+        ["9 · Climate metrics, comfort and drought indices", "Calcular DTR, graus-hora, UTCI, calor antropogênico, SPI e SPEI.", "Diurnal temperature range, Degree hours, Thermal comfort (UTCI), Anthropogenic heat flux, SPI, SPEI"],
     ],
 )
 
@@ -285,11 +284,11 @@ INTERFACE = """
 <p>Os algoritmos do LCZ4QGIS são algoritmos de Processamento comuns. Isso significa que eles aparecem na caixa de ferramentas, aceitam entradas e saídas do QGIS, podem ser executados em lote e podem ser encadeados no Model Designer.</p>
 
 <h3>Encontrar uma ferramenta</h3>
-<p>Abra <em>Processing › Toolbox</em> e digite <code>LCZ</code> na caixa de busca, ou expanda o grupo <strong>LCZ4QGIS</strong>. Os dez subgrupos seguem a ordem do fluxo de trabalho, dos mapas às métricas de clima e seca. A busca também encontra pelo nome da função do LCZ4py, como <code>lcz_uhi_surface</code>.</p>
+<p>Abra <em>Processing › Toolbox</em> e digite <code>LCZ</code> na caixa de busca, ou expanda o grupo <strong>LCZ4QGIS</strong>. Os nove subgrupos seguem a ordem do fluxo de trabalho, dos mapas às métricas de clima e seca. A busca também encontra pelo nome da função do LCZ4py, como <code>lcz_uhi_surface</code>.</p>
 
 <h3>A janela de execução e o painel de ajuda</h3>
-<p>Ao abrir uma ferramenta, a metade superior da janela contém os parâmetros. Parâmetros avançados ficam escondidos atrás do botão de opções avançadas e incluem filtros de tempo, estilo da figura, título, legenda, modelo de variograma e credenciais. O painel <strong>Help</strong>, à direita, traz a mesma documentação didática da seção de referência: resumo, quando usar, saída, exemplo passo a passo, termos e links.</p>
-""" + fig("assets/help-panel.png", "Painel Help da ferramenta Surface UHI com resumo, quando usar, saída, exemplo e termos.", "O painel <strong>Help</strong> da ferramenta <strong>Surface UHI (LST-based)</strong>. Os links abrem no navegador padrão; o texto é o mesmo que aparece em docs/ALGORITHMS.md.", cls="help-fig", width=360) + """
+<p>Ao abrir uma ferramenta, a metade superior da janela contém os parâmetros. Parâmetros avançados ficam escondidos atrás do botão de opções avançadas e incluem filtros de tempo, estilo e resolução da figura, título, legenda, modelo de variograma e credenciais. O painel <strong>Help</strong>, à direita, traz a mesma documentação didática da seção de referência: resumo, quando usar, todos os parâmetros de entrada, os parâmetros gerados em cada saída, exemplo passo a passo, termos e links. O nome da ferramenta não é repetido no início do texto, porque o QGIS já o exibe no topo da janela.</p>
+""" + fig("assets/help-panel.png", "Painel Help da ferramenta Surface UHI com resumo, quando usar e parâmetros de entrada.", "O painel <strong>Help</strong> da ferramenta <strong>Surface UHI (LST-based)</strong> em QGIS. O título aparece apenas na janela do algoritmo; o texto começa pelo resumo e lista os parâmetros de entrada, as saídas geradas, o exemplo, os termos e os links.", cls="help-fig", width=360) + """
 <p>O log de execução, na parte inferior, informa o andamento, avisos e erros. Em execuções demoradas, o botão de cancelar interrompe o processo externo e os processos filhos. Se uma saída opcional não for gerada, o log mostra um aviso em vez de apagar as demais.</p>
 
 <h3>Parâmetros comuns</h3>
@@ -300,7 +299,8 @@ INTERFACE = """
         ["<strong>LCZ map</strong>", "GeoTIFF de classes LCZ (1 a 17; 0 = sem dado). Pode vir de qualquer ferramenta de aquisição do plugin."],
         ["<strong>Station observations</strong>", "Camada de pontos ou tabela com data, variável, identificador de estação e coordenadas."],
         ["<strong>Report (HTML)</strong>", "Relatório opcional para ferramentas com figura ou tabela; incorpora imagens e tabelas."],
-        ["<strong>Figure style</strong>", "Preset de publicação: <code>default</code>, <code>nature</code>, <code>science</code> ou <code>generic_bw</code>."],
+        ["<strong>Figure style</strong>", "Preset de publicação: <code>default</code>, <code>nature</code>, <code>science</code> ou <code>generic_bw</code>. Define tamanho físico, tipografia e paleta da figura."],
+        ["<strong>Print resolution (DPI)</strong>", "Resolução do PNG, disponível nos parâmetros avançados de toda ferramenta que gera figura. Padrão 300 DPI; intervalo de 72 a 1200 DPI. Use 600 DPI para traços finos, mapas detalhados ou impressão de alta qualidade."],
         ["<strong>Use colour-blind palette</strong>", "Troca a paleta LCZ por uma versão segura para deficiência de visão de cores."],
         ["<strong>Filter: years / months / start / end</strong>", "Filtros opcionais para restringir o período em ferramentas de estações. Anos e meses aceitam listas como <code>2020,2021</code> ou intervalos como <code>2015-2020</code>."],
     ],
@@ -325,7 +325,7 @@ TRACKS.append({
 <h3>Passo a passo</h3>
 <ol class="steps">
   <li>Execute <strong>Get LCZ map (global)</strong> com <strong>City</strong> = <code>Juiz de Fora</code> e salve o raster como <code>jf_lcz.tif</code>.</li>
-  <li>Execute <strong>Plot LCZ map</strong> com esse raster, <strong>Data type</strong> = <code>auto</code>, <strong>Title</strong> = <code>Juiz de Fora</code> e <strong>Figure style</strong> = <code>nature</code>. Salve a figura e, se quiser, preencha <strong>Report (HTML)</strong>.</li>
+  <li>Execute <strong>Plot LCZ map</strong> com esse raster, <strong>Data type</strong> = <code>auto</code>, <strong>Title</strong> = <code>Juiz de Fora</code> e, nos parâmetros avançados, <strong>Figure style</strong> = <code>nature</code> e <strong>Print resolution (DPI)</strong> = <code>600</code> se a figura for para impressão. Salve a figura e, se quiser, preencha <strong>Report (HTML)</strong>.</li>
   <li>Execute <strong>Calculate area per LCZ class</strong> com <strong>Chart type</strong> = <code>bar</code>. Defina <strong>Table (CSV)</strong>, <strong>Figure (PNG)</strong> e <strong>Report (HTML)</strong>.</li>
   <li>Execute <strong>Get LCZ parameters</strong> deixando <strong>Parameters to keep</strong> vazio e conecte <code>jf_lcz.tif</code>. Salve a pilha como <code>jf_parametros.tif</code>. Se quiser uma tabela por classe para GIS, defina também <strong>Parameters (polygons)</strong>.</li>
   <li>Execute <strong>Plot LCZ morphological parameters</strong> conectando a pilha, selecionando <code>svf_mean</code>, <code>BSF_mean</code> e <code>AH_mean</code>, com <strong>Chart type</strong> = <code>map</code> e <strong>Facet panels into one figure</strong> marcado.</li>

@@ -25,9 +25,15 @@ sys.path.insert(0, str(ROOT))
 import chapters  # noqa: E402
 import data as manual_data  # noqa: E402
 import reference  # noqa: E402
-from lcz4qgis import brand, docs, specs  # noqa: E402
+from lcz4qgis import brand, docs, specdocs, specs  # noqa: E402
 
-VERSION = "0.2.0"
+def _plugin_version():
+    text = (ROOT / "lcz4qgis" / "metadata.txt").read_text(encoding="utf-8")
+    match = re.search(r"^version\s*=\s*(\S+)", text, flags=re.MULTILINE)
+    return match.group(1) if match else "dev"
+
+
+VERSION = _plugin_version()
 
 
 # --------------------------------------------------------------------------
@@ -58,16 +64,15 @@ def short_url(url):
 
 
 GROUP_INFO = {
-    specs.G1: ("mapas", "1 · Mapas LCZ", "Mapas globais, regionais, do LCZ Generator e altura de dossel."),
+    specs.G1: ("mapas", "1 · Mapas LCZ", "Mapas globais, regionais (Europa e EUA) e do LCZ Generator."),
     specs.G2: ("visualizacao", "2 · Visualização e área", "Mapas, áreas por classe e comparação de variáveis contínuas."),
     specs.G3: ("parametros", "3 · Parâmetros morfológicos", "Tabela de parâmetros LCZ e Parâmetros do Dossel Urbano observados."),
     specs.G4: ("sensoriamento", "4 · Sensoriamento remoto", "LST, imagens do Planetary Computer, índices espectrais e estatísticas."),
-    specs.G5: ("grade", "5 · Clima e ambiente em grade", "Chuva, ERA5-Land, PDSI, poluição e estatísticas zonais."),
+    specs.G5: ("grade", "5 · Clima e ambiente em grade", "Altura de dossel, chuva, ERA5-Land, PDSI, poluição e estatísticas zonais."),
     specs.G6: ("series", "6 · Séries temporais e anomalias", "Séries por LCZ, anomalias por estação e mapas de anomalia."),
     specs.G7: ("icu", "7 · Ilha de calor urbana", "ICU de dossel por estações e ICU de superfície por LST."),
     specs.G8: ("interpolacao", "8 · Interpolação e geoestatística", "Variograma, krigagem, RBF, IDW, ML + UCP e validação."),
-    specs.G9: ("conforto", "9 · Métricas climáticas e conforto", "DTR, graus-hora, UTCI e fluxo de calor antropogênico."),
-    specs.G10: ("seca", "10 · Índices de seca", "SPI e SPEI em múltiplas escalas."),
+    specs.G9: ("conforto", "9 · Métricas climáticas, conforto e seca", "DTR, graus-hora, UTCI, fluxo de calor antropogênico e índices de seca SPI e SPEI."),
 }
 
 KIND_PT = {"raster": "GeoTIFF", "vector": "GeoPackage", "figure": "PNG", "table": "CSV"}
@@ -118,12 +123,66 @@ NAV_LABEL = {
 # --------------------------------------------------------------------------
 # generated sections
 # --------------------------------------------------------------------------
+def _key_html(row):
+    key = "<code>%s</code>" % esc(row["key"])
+    kw = row.get("kw")
+    if kw and kw != row["key"].lower():
+        key += ' <span class="kw-map">&rarr; %s</span>' % esc(kw)
+    return key
+
+
+def _param_table(spec):
+    rows = specdocs.param_rows(spec)
+    out = ['<div class="tool-block tool-params"><p class="tool-label">Parâmetros da função</p>',
+           '<div class="table-wrap param-wrap"><table class="param-table"><thead><tr>',
+           '<th>Parâmetro</th><th>Tipo</th><th>Obrigatório</th><th>Padrão e opções</th>',
+           '</tr></thead><tbody>']
+    for r in rows:
+        advanced = ' <span class="tag">avançado</span>' if r["advanced"] else ""
+        out.append(
+            '<tr><td><strong>%s</strong>%s<br>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
+                esc(r["label"]), advanced, _key_html(r), esc(specdocs.type_label(r, "pt")),
+                esc(specdocs.requirement_text(r, "pt")), esc(specdocs.detail_text(r, "pt"))))
+    out.append('</tbody></table></div></div>')
+    return "\n".join(out)
+
+
+def _output_table(spec):
+    rows = specdocs.output_rows(spec)
+    out = ['<div class="tool-block tool-outputs"><p class="tool-label">Parâmetros gerados</p>']
+    if not rows:
+        return "\n".join(out + ['<p>Nenhum arquivo gerado; a ferramenta apenas remove os arquivos de cache.</p></div>'])
+    out += ['<div class="table-wrap param-wrap"><table class="param-table"><thead><tr>',
+            '<th>Saída</th><th>Chave</th><th>Formato</th><th>Observação</th>',
+            '</tr></thead><tbody>']
+    for r in rows:
+        notes = []
+        if r["optional"]:
+            notes.append("opcional")
+        if r["implicit"]:
+            notes.append("relatório HTML opcional com figuras e tabelas incorporadas")
+        if r["colormap"]:
+            notes.append("tabela de cores LCZ incluída")
+        if r["has_bands"]:
+            notes.append("nomes das bandas gravados no GeoTIFF")
+        out.append('<tr><td><strong>%s</strong></td><td><code>%s</code></td><td>%s</td><td>%s</td></tr>' % (
+            esc(r["label"]), esc(r["key"]), esc(r["format"]), esc("; ".join(notes) or "—")))
+    out.append('</tbody></table></div></div>')
+    return "\n".join(out)
+
+
 def build_reference():
     titles = {s["func"]: s["title"] for s in specs.SPECS}
     out = [
         '<span class="eyebrow">Referência</span>',
         '<h2 id="referencia-title">As 41 ferramentas</h2>',
-        '<p class="lede">Cada ficha traz o que a ferramenta faz, quando usar, um exemplo no QGIS, a saída esperada e links para código-fonte, cadernos de LCZ4py e fontes de dados.</p>',
+        '<p class="lede">Cada ficha traz o que a ferramenta faz, quando usar, todos os parâmetros de entrada (inclusive os avançados), os parâmetros gerados em cada saída, um exemplo no QGIS e links para código-fonte, cadernos de LCZ4py e fontes de dados.</p>',
+        '<aside class="note note-dica"><div class="note-title">Figuras para publicação</div>'
+        '<div class="note-body">As 17 ferramentas que geram figura têm, nos parâmetros avançados, <strong>Figure style</strong> '
+        '(<code>default</code>, <code>nature</code>, <code>science</code> ou <code>generic_bw</code>) e '
+        '<strong>Print resolution (DPI)</strong>. O padrão é <strong>300 DPI</strong>, adequado à maioria das revistas; '
+        'use <code>600</code> para traços finos, mapas com muitos detalhes ou impressão em alta qualidade. O intervalo aceito é '
+        'de 72 a 1200 DPI. O estilo define tamanho físico e tipografia; o DPI define a resolução final do PNG.</div></aside>',
         '<div class="ref-tools screen-only">',
         '<input class="tool-search" id="tool-search" type="search" placeholder="Buscar por ferramenta, função ou palavra-chave" aria-label="Buscar ferramentas" autocomplete="off">',
         '<span class="tool-count" id="tool-count">41 ferramentas</span>',
@@ -187,8 +246,14 @@ def build_reference():
         for spec in (s for s in specs.SPECS if s["group"] == group):
             func = spec["func"]
             doc = reference.REF[func]
+            param_text = " ".join(
+                " ".join([r["label"], r["key"], specdocs.type_label(r, "pt"), specdocs.detail_text(r, "pt")])
+                for r in specdocs.param_rows(spec))
+            output_text = " ".join(
+                " ".join([r["label"], r["key"], r["format"]]) for r in specdocs.output_rows(spec))
             search = " ".join([spec["title"], func, group, doc["summary"], doc["when"],
-                               doc["result"], " ".join(doc["steps"]), doc.get("watch", "")])
+                               doc["result"], " ".join(doc["steps"]), doc.get("watch", ""),
+                               param_text, output_text])
             related = []
             for other in docs.DOCS.get(func, {}).get("related", ()):
                 if other in titles:
@@ -201,6 +266,8 @@ def build_reference():
             out.append('<div class="tool-top"><h4>%s</h4><span class="tool-fn">%s()</span></div>' % (esc(spec["title"]), esc(func)))
             out.append('<p class="tool-summary">%s</p>' % inline(doc["summary"]))
             out.append('<div class="tool-block"><p class="tool-label">Quando usar</p><p>%s</p></div>' % inline(doc["when"]))
+            out.append(_param_table(spec))
+            out.append(_output_table(spec))
             out.append('<div class="tool-block"><p class="tool-label">Exemplo no QGIS</p><ol>')
             for step in doc["steps"]:
                 out.append('<li>%s</li>' % inline(step))

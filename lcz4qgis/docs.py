@@ -17,6 +17,11 @@ For each LCZ4py function, DOCS holds:
 """
 from __future__ import annotations
 
+try:
+    from . import specdocs
+except ImportError:  # imported as a top-level module by tools/build_docs.py and tests
+    import specdocs
+
 LCZ4PY_REPO = "https://github.com/ByMaxAnjos/LCZ4py"
 _BLOB = LCZ4PY_REPO + "/blob/main/"
 _COLAB = "https://colab.research.google.com/github/ByMaxAnjos/LCZ4py/blob/main/"
@@ -258,11 +263,11 @@ DOCS = {
         ],
     },
     "lcz_get_map_generator": {
-        "summary": "Downloads an LCZ map that you created in the WUDAPT LCZ Generator, using its factsheet ID.",
-        "when": "Use this when you have already submitted training areas to the LCZ Generator and want the resulting map in QGIS. The ID is the long code in the factsheet web address.",
+        "summary": "Downloads an LCZ map that you created in the WUDAPT LCZ Generator, using its factsheet ID, or the example map built into LCZ4py when the ID is empty.",
+        "when": "Use this when you have already submitted training areas to the LCZ Generator and want the resulting map in QGIS. The ID is the long code in the factsheet web address. Leave LCZ Generator id empty to download the example map built into LCZ4py as a quick test.",
         "example_title": "Bring your LCZ Generator map into QGIS",
         "example": [
-            "Open your map on lcz-generator.rub.de/factsheets/ and copy the ID from the address.",
+            "Open your map on lcz-generator.rub.de/factsheets/ and copy the ID from the address, or leave LCZ Generator id empty for the built-in example.",
             "Paste the ID into LCZ Generator id. Leave Band as lczFilter to use the filtered map, or set it to lcz for the unfiltered band.",
             "Set the output path for LCZ map and click Run.",
         ],
@@ -277,7 +282,7 @@ DOCS = {
     },
     "lcz_get_meta_tree": {
         "summary": "Downloads the Meta/WRI global canopy-height map (CHM v2) clipped to your city or polygon.",
-        "when": "Use this when you need vegetation height as an environmental covariate, for example to compare tree cover across LCZ classes. It is not an LCZ map. The default 10 m resolution is a practical balance; finer resolutions produce much larger files.",
+        "when": "Use this when you need vegetation height as an environmental covariate, for example to compare tree cover across LCZ classes. It is not an LCZ map. The default 10 m resolution is a practical balance; set Resolution (m) to 0 under Advanced parameters to keep the native ~1.2 m, which produces very large files (about 700 000 pixels per km\u00b2). The output is in EPSG:3857 (Web Mercator), and results are cached so a repeated request for the same area and resolution is instant.",
         "example_title": "Get canopy height for a city",
         "example": [
             "In City, type Juiz de Fora and leave the area-of-interest field empty.",
@@ -315,10 +320,10 @@ DOCS = {
         "example": [
             "Connect your Berlin LCZ map to LCZ map.",
             "Keep Data type as auto, Scale bar and North arrow on, and tick Use colour-blind palette if the figure will be printed or read under colour-vision deficiency.",
-            "Open Title and type Local Climate Zones of Berlin; set Figure style to nature.",
+            "Open Title and type Local Climate Zones of Berlin; in the advanced parameters set Figure style to nature and Print resolution (DPI) to 600 for print (default 300 DPI).",
             "Choose a path for Figure (PNG) and click Run.",
         ],
-        "result": "A high-resolution figure with the LCZ legend, title and cartographic elements. Scale bar and north arrow need a projected CRS; geographic layers (latitude/longitude) skip the scale bar automatically. Float stacks show a continuous colour bar instead of the class legend.",
+        "result": "A high-resolution figure with the LCZ legend, title and cartographic elements. The PNG keeps the selected resolution (300 DPI by default, up to 1200 DPI) at the style's physical size. Scale bar and north arrow need a projected CRS; geographic layers (latitude/longitude) skip the scale bar automatically. Float stacks show a continuous colour bar instead of the class legend.",
         "terms": ["LCZ map", "LST", "Colour-blind palette", "CRS"],
         "related": ["lcz_cal_area", "lcz_get_parameters", "lcz_plot_parameters"],
         "links": [
@@ -327,12 +332,12 @@ DOCS = {
         ],
     },
     "lcz_cal_area": {
-        "summary": "Calculates the area and percentage share of each LCZ class and draws a bar, pie or donut chart.",
-        "when": "Use this to describe how much of a city or neighbourhood belongs to each LCZ class. It needs an LCZ map; no station data are involved.",
+        "summary": "Calculates the area and percentage share of each LCZ class and draws a bar, pie, donut, sunburst or treemap chart.",
+        "when": "Use this to describe how much of a city or neighbourhood belongs to each LCZ class. It needs an LCZ map; no station data are involved. Bar charts compare classes most precisely; pie and donut show quick shares, and sunburst/treemap show hierarchy.",
         "example_title": "Compare LCZ shares in a city",
         "example": [
             "Connect the LCZ map to LCZ map.",
-            "Set Chart type to bar (or pie / donut) and tick Use colour-blind palette if needed.",
+            "Set Chart type to bar (or pie / donut / sunburst / treemap) and tick Use colour-blind palette if needed.",
             "Set paths for Table (CSV) and Figure (PNG), then click Run.",
         ],
         "result": "A CSV table with area (km²) and share (%) for every LCZ class present, plus a chart using the LCZ colours. For geographic rasters, cell area is computed from each row's true latitude; for projected rasters, from the pixel size in the CRS unit.",
@@ -344,7 +349,7 @@ DOCS = {
     },
     "lcz_plot_parameters": {
         "summary": "Plots maps of the LCZ parameter stack created by Get LCZ parameters, or comparison charts for a spectral-index stack.",
-        "when": "Use this after Get LCZ parameters to visualise one parameter, a chosen subset, or all parameters. The Map chart type is the workflow supported in this QGIS dialog. The scatter, radar and correlation chart types in LCZ4py require extra arguments (an LCZ map and, for scatter, the two indices) that this version of the dialog does not expose; use LCZ4py directly from Python for those charts.",
+        "when": "Use this after Get LCZ parameters to visualise one parameter, a chosen subset, or all parameters. Map is the default chart. Scatter, radar and correlation charts also need the LCZ map the stack was computed on, and scatter needs two parameter names (for example svf_mean and BSF_mean); the dialog checks this before running. Radar can be restricted to some LCZ classes under Advanced parameters.",
         "example_title": "Map sky view factor for a city",
         "example": [
             "Connect the GeoTIFF produced by Get LCZ parameters to Parameters stack.",
@@ -352,7 +357,7 @@ DOCS = {
             "Keep Chart type as map and Facet panels on; choose a Figure style and output path.",
             "Click Run.",
         ],
-        "result": "One figure per selected parameter (extra files are saved next to the chosen output with _2, _3 … suffixes), or one faceted figure when Facet panels is ticked. The default LCZ4py renderer is static Matplotlib, so no browser or extra service is needed.",
+        "result": "One figure per selected parameter (extra files are saved next to the chosen output with _2, _3 … suffixes), or one faceted figure when Facet panels is ticked. Scatter, radar and correlation return a single comparison figure. The default LCZ4py renderer is static Matplotlib, so no browser or extra service is needed.",
         "terms": ["LCZ map", "SVF", "Colour-blind palette"],
         "related": ["lcz_get_parameters", "lcz_get_ucp", "lcz_cal_indices"],
         "links": [
@@ -470,11 +475,11 @@ DOCS = {
     },
     "lcz_get_indices": {
         "summary": "Computes spectral indices such as NDVI, NDBI and NDWI from a Planetary Computer imagery stack, keeping the LCZ grid.",
-        "when": "Use this after Get Planetary Computer imagery. Each index needs specific bands: NDVI needs red and near-infrared (B04 and B08 for Sentinel-2), while NDBI and MNDWI also need short-wave infrared (B11). Check that the input stack contains those bands.",
+        "when": "Use this after Get Planetary Computer imagery. Each index needs specific bands: NDVI needs red and near-infrared (B04 and B08 for Sentinel-2), while NDBI, MNDWI, NDMI, BSI and BUI also need short-wave infrared (B11 or B12), and LST needs a Landsat thermal band. The default bands of Get Planetary Computer imagery (red, green, blue, near-infrared) allow 28 of the 56 indices; add the SWIR assets there for the rest.",
         "example_title": "Compute vegetation, built-up and water indices",
         "example": [
             "Connect the Sentinel-2 stack from Get Planetary Computer imagery to Imagery stack.",
-            "In Indices, keep NDVI, NDBI and NDWI selected, or add EVI and others as needed.",
+            "In Indices, leave the selection empty to compute every index the bands allow, or select a few, such as NDVI and NDWI. NDBI needs the B11 asset in the imagery stack.",
             "Set the output path for Indices stack and click Run.",
         ],
         "result": "A multi-band GeoTIFF with one band per requested index, named by index. Pixels outside the LCZ footprint or missing in the source stay NoData. Use the stack in Statistics of spectral indices per LCZ or Plot LCZ morphological parameters.",
@@ -485,16 +490,16 @@ DOCS = {
         ],
     },
     "lcz_cal_indices": {
-        "summary": "Summarises each spectral index by LCZ class and plots box or bar charts with a statistics table.",
-        "when": "Use this after Compute spectral indices, with the same LCZ map. It shows whether, for example, NDVI or NDBI differs consistently among LCZ classes.",
+        "summary": "Summarises each spectral index by LCZ class and plots box, bar, scatter, radar, correlation or effect-size charts with a statistics table.",
+        "when": "Use this after Compute spectral indices, with the same LCZ map. It shows whether, for example, NDVI or NDBI differs consistently among LCZ classes. Chart type box, bar, both or all gives class summaries; scatter needs X and Y index names (for example NDVI and NDBI) and optionally a third index for marker size under Advanced parameters; radar compares profiles per class; effect_size shows Cohen's d between built (LCZ 1–10) and natural (LCZ 11–17) classes.",
         "example_title": "Compare NDVI across LCZ classes",
         "example": [
-            "Connect the LCZ map and the spectral-index stack to Indices stack.",
+            "Connect the LCZ map and the spectral-index stack to LCZ map and Indices stack.",
             "Leave Indices empty to use every band, or list only NDVI, NDBI.",
-            "Set Chart type to box (or bar / both), choose a Figure style and output paths for Table (CSV) and Figure (PNG).",
-            "Click Run.",
+            "Set Chart type to box (or bar / both / effect_size). For scatter, fill Scatter: X index and Scatter: Y index under Advanced parameters.",
+            "Choose a Figure style and Table (CSV) / Figure (PNG) paths, then click Run.",
         ],
-        "result": "A long-format CSV table with one row per index and LCZ class (count, mean, median, standard deviation, minimum, maximum, quartiles and 95% confidence limits), plus box or bar charts. Box plots show the full distribution; bars show class means with confidence intervals.",
+        "result": "A long-format CSV table with one row per index and LCZ class (count, mean, median, standard deviation, minimum, maximum, quartiles and 95% confidence limits), plus the chosen chart. Box plots show the full distribution, bars show class means with confidence intervals, effect_size ranks indices by Cohen's d between built and natural classes, and radar compares several indices at once.",
         "terms": ["NDVI", "NDBI", "NDWI", "Confidence interval", "Zonal statistics"],
         "related": ["lcz_get_indices", "plot_lcz_relationship", "lcz_cal_indexes"],
         "links": [
@@ -1010,6 +1015,55 @@ def _outputs_line(spec):
     return "; ".join(parts) + "."
 
 
+def _cell(text):
+    return str(text).replace("|", "\\|").replace("\n", " ")
+
+
+def _key_md(row):
+    out = "`%s`" % row["key"]
+    kw = row.get("kw")
+    if kw and kw != row["key"].lower():
+        out += " → `%s`" % kw
+    return out
+
+
+def _parameters_md(spec):
+    lines = [
+        "**Input parameters.**", "",
+        "| Parameter | Key | Type | Required | Advanced | Default / choices |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in specdocs.param_rows(spec):
+        lines.append("| %s | %s | %s | %s | %s | %s |" % (
+            _cell(r["label"]), _key_md(r), _cell(specdocs.type_label(r, "en")),
+            _cell(specdocs.requirement_text(r, "en")), "yes" if r["advanced"] else "no",
+            _cell(specdocs.detail_text(r, "en"))))
+    lines.append("")
+    return lines
+
+
+def _generated_md(spec):
+    rows = specdocs.output_rows(spec)
+    lines = ["**Generated outputs.**", ""]
+    if not rows:
+        return lines + ["No output files. The tool returns only a confirmation message.", ""]
+    lines += ["| Output | Key | Format | Notes |", "|---|---|---|---|"]
+    for r in rows:
+        notes = []
+        if r["optional"]:
+            notes.append("optional")
+        if r["implicit"]:
+            notes.append("optional HTML report with embedded figures and tables")
+        if r["colormap"]:
+            notes.append("LCZ colour table included")
+        if r["has_bands"]:
+            notes.append("band names written in the GeoTIFF")
+        lines.append("| %s | `%s` | %s | %s |" % (
+            _cell(r["label"]), r["key"], r["format"], _cell("; ".join(notes) or "—")))
+    lines.append("")
+    return lines
+
+
 def render_markdown(specs):
     """Build the complete Markdown guide from DOCS + the declarative SPECS."""
     title_by_func = {s["func"]: s["title"] for s in specs}
@@ -1042,6 +1096,8 @@ def render_markdown(specs):
         "",
         "- **Summary** — what the tool does in one sentence.",
         "- **When to use it** — the decision it helps with and what it needs.",
+        "- **Input parameters** — every widget shown by QGIS, including advanced options, with key, type, defaults and choices.",
+        "- **Generated outputs** — every file or report produced, its format and any implicit HTML report.",
         "- **Example** — a short step-by-step QGIS workflow you can copy.",
         "- **What you get** — outputs and how to read them.",
         "- **Key terms** — the technical words used on that page, explained simply.",
@@ -1098,13 +1154,21 @@ def render_markdown(specs):
                 "",
                 "#### %s" % spec["title"],
                 "",
-                "`%s()` · Group: %s · %s" % (func, group, _outputs_line(spec)),
+                "`%s()` · Group: %s" % (func, group),
                 "",
                 summary,
                 "",
             ]
             if doc.get("when"):
                 lines += ["**When to use it.** %s" % doc["when"], ""]
+            lines += _parameters_md(spec)
+            lines += _generated_md(spec)
+            if any(o.get("kind") == "figure" for o in spec.get("outputs", ())):
+                lines += [
+                    "**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) "
+                    "sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG "
+                    "output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or "
+                    "print).", ""]
             if doc.get("example"):
                 lines += ["**Example — %s**" % doc.get("example_title", "Workflow"), ""]
                 for i, step in enumerate(doc["example"], 1):

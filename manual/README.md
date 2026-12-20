@@ -22,7 +22,7 @@ O HTML não carrega fontes, scripts nem folhas de estilo externas. As imagens fi
 - `build.py` — monta o HTML, gera o PDF e adiciona os marcadores.
 - `styles.css`, `manual.js` — apresentação e interações (busca, cópia, navegação móvel).
 
-O manual usa o template visual do LCZ (fundo `#f5f5f7`, tinta `#1d1d1f`, linhas `#d2d2d7`, verde `#0b6b46`, tipografia do sistema e mosaico com a paleta oficial de 17 classes). As fichas de ferramentas vêm de `reference.py`; códigos-fonte, cadernos de LCZ4py e links de dados são resolvidos por `lcz4qgis/docs.py`.
+O manual usa o template visual do LCZ (fundo `#f5f5f7`, tinta `#1d1d1f`, linhas `#d2d2d7`, verde `#0b6b46`, tipografia do sistema e mosaico com a paleta oficial de 17 classes). As fichas de ferramentas vêm de `reference.py`; as tabelas **Parâmetros da função** e **Parâmetros gerados** são expandidas automaticamente de `lcz4qgis/specs.py` por `lcz4qgis/specdocs.py`, a mesma fonte usada pelo Help do plugin e por `docs/ALGORITHMS.md`. Códigos-fonte, cadernos de LCZ4py e links de dados são resolvidos por `lcz4qgis/docs.py`.
 
 ## Imagens
 

@@ -10,6 +10,8 @@ Every tool below follows the same structure:
 
 - **Summary** — what the tool does in one sentence.
 - **When to use it** — the decision it helps with and what it needs.
+- **Input parameters** — every widget shown by QGIS, including advanced options, with key, type, defaults and choices.
+- **Generated outputs** — every file or report produced, its format and any implicit HTML report.
 - **Example** — a short step-by-step QGIS workflow you can copy.
 - **What you get** — outputs and how to read them.
 - **Key terms** — the technical words used on that page, explained simply.
@@ -118,17 +120,33 @@ Terms are listed in alphabetical order and reused consistently in the tool pages
 
 ## Tools by group
 
-### 1 - LCZ maps (6 tools)
+### 1 - LCZ maps (5 tools)
 
 <a id="lcz_get_map"></a>
 
 #### Get LCZ map (global)
 
-`lcz_get_map()` · Group: 1 - LCZ maps · `LCZ map` — raster, GeoTIFF.
+`lcz_get_map()` · Group: 1 - LCZ maps
 
 Downloads the global LCZ map and clips it to a city name or a polygon study area.
 
 **When to use it.** Use this first when you do not have an LCZ map yet. You need an internet connection and either a city name (resolved by OpenStreetMap) or a polygon layer. Provide one of the two, never both.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| City (name, resolved by OpenStreetMap) | `CITY` | Text | One of the two | no | — |
+| ...or area of interest (polygons) | `ROI` | Vector layer | One of the two | no | — |
+| Use disk cache (re-use earlier downloads) | `CACHE` | Yes/No | Yes | yes | default: Yes |
+| Cache folder (empty = ~/.lcz4r_cache) | `CACHE_DIR` | Text | No | yes | — |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| LCZ map | `OUTPUT` | GeoTIFF | LCZ colour table included |
 
 **Example — Create an LCZ map for Berlin**
 
@@ -156,11 +174,27 @@ Downloads the global LCZ map and clips it to a city name or a polygon study area
 
 #### Get LCZ map (Europe, 100 m)
 
-`lcz_get_map_euro()` · Group: 1 - LCZ maps · `LCZ map` — raster, GeoTIFF.
+`lcz_get_map_euro()` · Group: 1 - LCZ maps
 
 Downloads the European LCZ map at 100 m resolution and clips it to your city or polygon.
 
 **When to use it.** Use this for study areas inside Europe when you want the regional European map instead of the global one. For areas outside Europe, use Get LCZ map (global).
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| City (name, resolved by OpenStreetMap) | `CITY` | Text | One of the two | no | — |
+| ...or area of interest (polygons) | `ROI` | Vector layer | One of the two | no | — |
+| Use disk cache (re-use earlier downloads) | `CACHE` | Yes/No | Yes | yes | default: Yes |
+| Cache folder (empty = ~/.lcz4r_cache) | `CACHE_DIR` | Text | No | yes | — |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| LCZ map | `OUTPUT` | GeoTIFF | LCZ colour table included |
 
 **Example — Map a European city**
 
@@ -186,11 +220,27 @@ Downloads the European LCZ map at 100 m resolution and clips it to your city or 
 
 #### Get LCZ map (contiguous USA, CONUS)
 
-`lcz_get_map_usa()` · Group: 1 - LCZ maps · `LCZ map` — raster, GeoTIFF.
+`lcz_get_map_usa()` · Group: 1 - LCZ maps
 
 Downloads the LCZ map for the contiguous United States (CONUS) and clips it to your city or polygon.
 
 **When to use it.** Use this only for study areas in the contiguous 48 states. Alaska, Hawaii and other regions need Get LCZ map (global).
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| City (name, resolved by OpenStreetMap) | `CITY` | Text | One of the two | no | — |
+| ...or area of interest (polygons) | `ROI` | Vector layer | One of the two | no | — |
+| Use disk cache (re-use earlier downloads) | `CACHE` | Yes/No | Yes | yes | default: Yes |
+| Cache folder (empty = ~/.lcz4r_cache) | `CACHE_DIR` | Text | No | yes | — |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| LCZ map | `OUTPUT` | GeoTIFF | LCZ colour table included |
 
 **Example — Map a city in the contiguous USA**
 
@@ -217,15 +267,28 @@ Downloads the LCZ map for the contiguous United States (CONUS) and clips it to y
 
 #### Get LCZ map (LCZ Generator)
 
-`lcz_get_map_generator()` · Group: 1 - LCZ maps · `LCZ map` — raster, GeoTIFF.
+`lcz_get_map_generator()` · Group: 1 - LCZ maps
 
-Downloads an LCZ map that you created in the WUDAPT LCZ Generator, using its factsheet ID.
+Downloads an LCZ map that you created in the WUDAPT LCZ Generator, using its factsheet ID, or the example map built into LCZ4py when the ID is empty.
 
-**When to use it.** Use this when you have already submitted training areas to the LCZ Generator and want the resulting map in QGIS. The ID is the long code in the factsheet web address.
+**When to use it.** Use this when you have already submitted training areas to the LCZ Generator and want the resulting map in QGIS. The ID is the long code in the factsheet web address. Leave LCZ Generator id empty to download the example map built into LCZ4py as a quick test.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ Generator id (empty = the example map built into LCZ4py) | `ID` | Text | No | no | — |
+| Band (lczFilter = filtered, lcz = raw) | `BAND` | Choice | Yes | yes | default: lczFilter; options (2): lczFilter, lcz |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| LCZ map | `OUTPUT` | GeoTIFF | LCZ colour table included |
 
 **Example — Bring your LCZ Generator map into QGIS**
 
-1. Open your map on lcz-generator.rub.de/factsheets/ and copy the ID from the address.
+1. Open your map on lcz-generator.rub.de/factsheets/ and copy the ID from the address, or leave LCZ Generator id empty for the built-in example.
 2. Paste the ID into LCZ Generator id. Leave Band as lczFilter to use the filtered map, or set it to lcz for the unfiltered band.
 3. Set the output path for LCZ map and click Run.
 
@@ -244,46 +307,25 @@ Downloads an LCZ map that you created in the WUDAPT LCZ Generator, using its fac
 
 ---
 
-<a id="lcz_get_meta_tree"></a>
-
-#### Get canopy height (Meta global tree height)
-
-`lcz_get_meta_tree()` · Group: 1 - LCZ maps · `Canopy height` — raster, GeoTIFF.
-
-Downloads the Meta/WRI global canopy-height map (CHM v2) clipped to your city or polygon.
-
-**When to use it.** Use this when you need vegetation height as an environmental covariate, for example to compare tree cover across LCZ classes. It is not an LCZ map. The default 10 m resolution is a practical balance; finer resolutions produce much larger files.
-
-**Example — Get canopy height for a city**
-
-1. In City, type Juiz de Fora and leave the area-of-interest field empty.
-2. Keep Resolution (m) at 10 (or raise it to 20 for a lighter file).
-3. Set the output path for Canopy height and click Run.
-
-**What you get.** A GeoTIFF of canopy height in metres (255 = no data), aligned to your study area. Use it with Plot LCZ vs. continuous variable to compare vegetation height between LCZ classes.
-
-**Key terms.**
-
-- **CHM** — vegetation height above the ground, in metres, usually derived from satellite or airborne lidar.
-- **GeoTIFF** — a TIFF image that also stores its map projection and pixel coordinates, so GIS software can place it in space.
-- **ROI** — the area you want to study, supplied as a polygon layer (or selected features) instead of a city name.
-- **LCZ map** — a GeoTIFF whose pixel values are LCZ class codes 1–17. Value 0 means no data. LCZ4QGIS writes it with the official LCZ colour table.
-
-**Related tools.** [Plot LCZ vs. continuous variable](#plot_lcz_relationship), [Get Urban Canopy Parameters (GHSL, WUMPOD, vegetation)](#lcz_get_ucp), [Get LCZ parameters (34 morphological and thermal)](#lcz_get_parameters)
-
-**Sources and tutorials.** [Source code (LCZ4py)](https://github.com/ByMaxAnjos/LCZ4py/blob/main/LCZ4py/general/lcz_get_meta_tree.py) · [Tutorial notebook (English, Colab)](https://colab.research.google.com/github/ByMaxAnjos/LCZ4py/blob/main/notebooks/general/06_urban_canopy_parameters.en.ipynb) · [Tutorial notebook (português, Colab)](https://colab.research.google.com/github/ByMaxAnjos/LCZ4py/blob/main/notebooks/general/06_urban_canopy_parameters.pt.ipynb) · [Meta/WRI Canopy Height Map v2 (AWS Open Data)](https://registry.opendata.aws/dataforgood-fb-forestsv2/)
-
----
-
 <a id="lcz_clear_cache"></a>
 
 #### Clear LCZ4py cache
 
-`lcz_clear_cache()` · Group: 1 - LCZ maps · No output dataset. This tool deletes cached files.
+`lcz_clear_cache()` · Group: 1 - LCZ maps
 
 Deletes the local LCZ4py cache of geocoded boundaries and clipped rasters.
 
 **When to use it.** Use this when a cached study-area boundary or clipped map seems outdated, or when you want to force a city map to be downloaded again. It does not change your settings, saved LCZ maps or results, and it takes no inputs.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| Cache folder (empty = ~/.lcz4r_cache) | `CACHE_DIR` | Text | No | no | — |
+
+**Generated outputs.**
+
+No output files. The tool returns only a confirmation message.
 
 **Example — Force a fresh download of a city map**
 
@@ -308,20 +350,48 @@ Deletes the local LCZ4py cache of geocoded boundaries and clipped rasters.
 
 #### Plot LCZ map
 
-`lcz_plot_map()` · Group: 2 - Visualisation and area · `Figure (PNG)` — figure, PNG.
+`lcz_plot_map()` · Group: 2 - Visualisation and area
 
 Creates a publication-ready map of an LCZ raster, or of a continuous stack such as LST, with legend and cartographic elements.
 
 **When to use it.** Use this after obtaining an LCZ map (or an LST stack) when you need a clean figure for a report or paper. Data type Auto recognises LCZ class codes and float stacks; override it only if detection is wrong.
 
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Use colour-blind palette | `INCLUSIVE` | Yes/No | Yes | no | default: No |
+| Data type | `DATA_TYPE` | Choice | Yes | yes | default: auto; options (3): auto, lcz, continuous |
+| Scale bar | `ADD_SCALEBAR` | Yes/No | Yes | yes | default: Yes |
+| North arrow | `ADD_NORTH_ARROW` | Yes/No | Yes | yes | default: Yes |
+| Subtitle | `SUBTITLE` | Text | No | yes | — |
+| Title | `TITLE` | Text | No | yes | — |
+| Caption | `CAPTION` | Text | No | yes | — |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Show legend | `SHOW_LEGEND` | Yes/No | Yes | yes | default: Yes |
+| Down-sample above this many pixels | `MAX_PIXELS` | Integer | Yes | yes | default: 10000000; min 10000 |
+| Band for multi-band rasters (number from 1, or band name; empty = first) | `BAND` | Text | No | yes | — |
+| Attribution text | `ATTRIBUTION` | Text | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
+
 **Example — Make a journal-style map of Berlin**
 
 1. Connect your Berlin LCZ map to LCZ map.
 2. Keep Data type as auto, Scale bar and North arrow on, and tick Use colour-blind palette if the figure will be printed or read under colour-vision deficiency.
-3. Open Title and type Local Climate Zones of Berlin; set Figure style to nature.
+3. Open Title and type Local Climate Zones of Berlin; in the advanced parameters set Figure style to nature and Print resolution (DPI) to 600 for print (default 300 DPI).
 4. Choose a path for Figure (PNG) and click Run.
 
-**What you get.** A high-resolution figure with the LCZ legend, title and cartographic elements. Scale bar and north arrow need a projected CRS; geographic layers (latitude/longitude) skip the scale bar automatically. Float stacks show a continuous colour bar instead of the class legend.
+**What you get.** A high-resolution figure with the LCZ legend, title and cartographic elements. The PNG keeps the selected resolution (300 DPI by default, up to 1200 DPI) at the style's physical size. Scale bar and north arrow need a projected CRS; geographic layers (latitude/longitude) skip the scale bar automatically. Float stacks show a continuous colour bar instead of the class legend.
 
 **Key terms.**
 
@@ -340,16 +410,43 @@ Creates a publication-ready map of an LCZ raster, or of a continuous stack such 
 
 #### Calculate area per LCZ class
 
-`lcz_cal_area()` · Group: 2 - Visualisation and area · `Table (CSV)` — table, CSV; `Figure (PNG)` — figure, PNG.
+`lcz_cal_area()` · Group: 2 - Visualisation and area
 
-Calculates the area and percentage share of each LCZ class and draws a bar, pie or donut chart.
+Calculates the area and percentage share of each LCZ class and draws a bar, pie, donut, sunburst or treemap chart.
 
-**When to use it.** Use this to describe how much of a city or neighbourhood belongs to each LCZ class. It needs an LCZ map; no station data are involved.
+**When to use it.** Use this to describe how much of a city or neighbourhood belongs to each LCZ class. It needs an LCZ map; no station data are involved. Bar charts compare classes most precisely; pie and donut show quick shares, and sunburst/treemap show hierarchy.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Chart type | `PLOT_TYPE` | Choice | Yes | no | default: bar; options (5): bar, pie, donut, sunburst, treemap |
+| Use colour-blind palette | `INCLUSIVE` | Yes/No | Yes | no | default: No |
+| Title | `TITLE` | Text | No | yes | — |
+| Caption | `CAPTION` | Text | No | yes | — |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Show legend | `SHOW_LEGEND` | Yes/No | Yes | yes | default: Yes |
+| X axis label | `XLAB` | Text | Yes | yes | default: LCZ code |
+| Y axis label | `YLAB` | Text | Yes | yes | default: Area [km²] |
+| Subtitle | `SUBTITLE` | Text | No | yes | — |
+| Band holding the LCZ classes (from 1) | `BAND` | Integer | Yes | yes | default: 1; min 1 |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Table (CSV) | `TABLE` | CSV | — |
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Compare LCZ shares in a city**
 
 1. Connect the LCZ map to LCZ map.
-2. Set Chart type to bar (or pie / donut) and tick Use colour-blind palette if needed.
+2. Set Chart type to bar (or pie / donut / sunburst / treemap) and tick Use colour-blind palette if needed.
 3. Set paths for Table (CSV) and Figure (PNG), then click Run.
 
 **What you get.** A CSV table with area (km²) and share (%) for every LCZ class present, plus a chart using the LCZ colours. For geographic rasters, cell area is computed from each row's true latitude; for projected rasters, from the pixel size in the CRS unit.
@@ -370,11 +467,47 @@ Calculates the area and percentage share of each LCZ class and draws a bar, pie 
 
 #### Plot LCZ morphological parameters
 
-`lcz_plot_parameters()` · Group: 2 - Visualisation and area · `Figure (PNG)` — figure, PNG.
+`lcz_plot_parameters()` · Group: 2 - Visualisation and area
 
 Plots maps of the LCZ parameter stack created by Get LCZ parameters, or comparison charts for a spectral-index stack.
 
-**When to use it.** Use this after Get LCZ parameters to visualise one parameter, a chosen subset, or all parameters. The Map chart type is the workflow supported in this QGIS dialog. The scatter, radar and correlation chart types in LCZ4py require extra arguments (an LCZ map and, for scatter, the two indices) that this version of the dialog does not expose; use LCZ4py directly from Python for those charts.
+**When to use it.** Use this after Get LCZ parameters to visualise one parameter, a chosen subset, or all parameters. Map is the default chart. Scatter, radar and correlation charts also need the LCZ map the stack was computed on, and scatter needs two parameter names (for example svf_mean and BSF_mean); the dialog checks this before running. Radar can be restricted to some LCZ classes under Advanced parameters.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| Parameters stack | `STACK` → `x` | Raster | Yes | no | — |
+| Parameters (none selected = all) | `ISELECT` | Multiple choice | No | no | options (34): svf_min, svf_max, svf_mean, AR_min, AR_max, BSF_min, BSF_max, BSF_mean, ISF_min, ISF_max, ISF_mean, PSF_min, PSF_max, PSF_mean, TSF_min, TSF_max, TSF_mean, HRE_min, HRE_max, HRE_mean, TRC_min, TRC_max, TRC_mean, SAD_min, SAD_max, SAD_mean, SAL_min, SAL_max, SAL_mean, AH_min, AH_max, AH_mean, z0, aspect_mean |
+| Plot all parameters | `ALL_PARAMS` | Yes/No | Yes | no | default: No |
+| Chart type | `CHART_TYPE` | Choice | Yes | no | default: map; options (4): map, scatter, radar, correlation |
+| LCZ map (needed for scatter, radar and correlation) | `LCZ_REF` → `lcz_map` | Raster | No | no | — |
+| Scatter: X parameter/index name (e.g. svf_mean) | `INDEX_X` | Text | No | no | — |
+| Scatter: Y parameter/index name (e.g. BSF_mean) | `INDEX_Y` | Text | No | no | — |
+| Facet panels into one figure | `FACET` | Yes/No | Yes | no | default: Yes |
+| Use colour-blind palette | `INCLUSIVE` | Yes/No | Yes | yes | default: No |
+| Title | `TITLE` | Text | No | yes | — |
+| Caption | `CAPTION` | Text | No | yes | — |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Scatter: third parameter controlling marker size | `SIZE_BY` | Text | No | yes | — |
+| Radar: restrict to these LCZ classes (e.g. 2,3,6) | `LCZ_CLASSES` | Integer list | No | yes | — |
+| Radar: normalise axes | `NORMALIZE_RADAR` | Yes/No | Yes | yes | default: Yes |
+| Band 1 is an LCZ-class band (off for index/imagery stacks) | `HAS_CLASS_BAND` | Yes/No | Yes | yes | default: Yes |
+| Down-sample above this many pixels | `MAX_PIXELS` | Integer | Yes | yes | default: 10000000; min 10000 |
+| Subtitle | `SUBTITLE` | Text | No | yes | — |
+| Scale bar | `ADD_SCALEBAR` | Yes/No | Yes | yes | default: Yes |
+| North arrow | `ADD_NORTH_ARROW` | Yes/No | Yes | yes | default: Yes |
+| Panels per row when faceted (0 = automatic) | `NCOLS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Map sky view factor for a city**
 
@@ -383,7 +516,7 @@ Plots maps of the LCZ parameter stack created by Get LCZ parameters, or comparis
 3. Keep Chart type as map and Facet panels on; choose a Figure style and output path.
 4. Click Run.
 
-**What you get.** One figure per selected parameter (extra files are saved next to the chosen output with _2, _3 … suffixes), or one faceted figure when Facet panels is ticked. The default LCZ4py renderer is static Matplotlib, so no browser or extra service is needed.
+**What you get.** One figure per selected parameter (extra files are saved next to the chosen output with _2, _3 … suffixes), or one faceted figure when Facet panels is ticked. Scatter, radar and correlation return a single comparison figure. The default LCZ4py renderer is static Matplotlib, so no browser or extra service is needed.
 
 **Key terms.**
 
@@ -401,11 +534,37 @@ Plots maps of the LCZ parameter stack created by Get LCZ parameters, or comparis
 
 #### Plot LCZ vs. continuous variable
 
-`plot_lcz_relationship()` · Group: 2 - Visualisation and area · `Figure (PNG)` — figure, PNG.
+`plot_lcz_relationship()` · Group: 2 - Visualisation and area
 
 Compares a continuous raster, such as LST, rainfall or canopy height, across LCZ classes with a box, violin, scatter or heatmap chart.
 
 **When to use it.** Use this when you have an LCZ map and a single-band raster on the same area (it can be reprojected automatically). It answers questions such as: are dense-tree LCZs cooler than compact built LCZs?
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map | `LCZ_MAP` → `lcz_path` | Raster | Yes | no | — |
+| Variable raster | `VARIABLE` → `variable_path` | Raster | Yes | no | — |
+| Variable name | `VARIABLE_NAME` | Text | Yes | no | default: value |
+| Chart type | `PLOT_TYPE` | Choice | Yes | no | default: box; options (4): box, violin, scatter, heatmap |
+| Aggregation | `AGG_FUN` | Choice | Yes | yes | default: mean; options (5): mean, median, sum, min, max |
+| Units | `VARIABLE_UNITS` | Text | No | yes | — |
+| Use colour-blind palette | `INCLUSIVE` | Yes/No | Yes | yes | default: No |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Add regression line (scatter) | `ADD_REGRESSION` | Yes/No | Yes | yes | default: Yes |
+| Resampling of the variable onto the LCZ grid | `RESAMPLING` | Choice | Yes | yes | default: average; options (3): average, bilinear, nearest |
+| Max points drawn in scatter plots | `MAX_POINTS` | Integer | Yes | yes | default: 20000; min 100 |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Compare LST between LCZ classes**
 
@@ -432,11 +591,44 @@ Compares a continuous raster, such as LST, rainfall or canopy height, across LCZ
 
 #### Plot polygon grid
 
-`plot_grid_only()` · Group: 2 - Visualisation and area · `Figure (PNG)` — figure, PNG.
+`plot_grid_only()` · Group: 2 - Visualisation and area
 
 Draws a polygon or point grid layer coloured by a numeric or categorical field, optionally over a web basemap.
 
 **When to use it.** Use this for any grid, mesh or boundary layer, inside or outside LCZ analysis: municipal units, gridded climate cells, LCZ polygons, and so on. A web basemap is optional and needs internet access.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| Grid (polygons) | `GRID` | Vector layer | Yes | no | — |
+| Colour by field | `COLOR_BY` | Field | No | no | — |
+| Colormap (any matplotlib name, e.g. viridis, magma, RdYlBu_r) | `CMAP` | Text | Yes | no | default: viridis |
+| Add web basemap (needs internet) | `ADD_BASEMAP` | Yes/No | Yes | no | default: No |
+| Units | `UNITS` | Text | No | yes | — |
+| Title | `TITLE` | Text | No | yes | — |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Cell outline colour | `EDGECOLOR` | Text | Yes | yes | default: black |
+| Cell outline width | `LINEWIDTH` | Number | Yes | yes | default: 0.3; min 0 |
+| Opacity (0-1) | `ALPHA` | Number | Yes | yes | default: 0.7; min 0; max 1 |
+| Legend title (default: the colour field) | `LEGEND_LABEL` | Text | No | yes | — |
+| Colour scale minimum | `VMIN` | Number | No | yes | — |
+| Colour scale maximum | `VMAX` | Number | No | yes | — |
+| Show coordinate axes | `SHOW_AXES` | Yes/No | Yes | yes | default: No |
+| Scale bar | `ADD_SCALEBAR` | Yes/No | Yes | yes | default: Yes |
+| North arrow | `ADD_NORTH_ARROW` | Yes/No | Yes | yes | default: Yes |
+| Attribution text | `ATTRIBUTION` | Text | No | yes | — |
+| Basemap zoom level (empty = automatic) | `BASEMAP_ZOOM` | Integer | No | yes | min 1; max 22 |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Map municipal rainfall totals**
 
@@ -465,11 +657,26 @@ Draws a polygon or point grid layer coloured by a numeric or categorical field, 
 
 #### Get LCZ parameters (34 morphological and thermal)
 
-`lcz_get_parameters()` · Group: 3 - Morphological parameters · `Parameters stack` — raster, GeoTIFF; `Parameters (polygons)` — vector, GeoPackage (optional).
+`lcz_get_parameters()` · Group: 3 - Morphological parameters
 
 Assigns 34 morphological and thermal LCZ parameters, such as sky view factor, roughness length and building height, to every pixel using its LCZ class.
 
 **When to use it.** Use this after creating an LCZ map when you need the standard LCZ parameter table as rasters or polygons. Values come from the published LCZ lookup table for each class, not from local measurements. Leave Parameters empty to output all 34.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Parameters to keep (none selected = all) | `ISELECT` | Multiple choice | No | no | options (34): svf_min, svf_max, svf_mean, AR_min, AR_max, BSF_min, BSF_max, BSF_mean, ISF_min, ISF_max, ISF_mean, PSF_min, PSF_max, PSF_mean, TSF_min, TSF_max, TSF_mean, HRE_min, HRE_max, HRE_mean, TRC_min, TRC_max, TRC_mean, SAD_min, SAD_max, SAD_mean, SAL_min, SAL_max, SAL_mean, AH_min, AH_max, AH_mean, z0, aspect_mean |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Parameters stack | `OUTPUT` | GeoTIFF | band names written in the GeoTIFF |
+| Parameters (polygons) | `POLYGONS` | GeoPackage | optional |
 
 **Example — Create a parameter stack and per-class polygons**
 
@@ -497,11 +704,33 @@ Assigns 34 morphological and thermal LCZ parameters, such as sky view factor, ro
 
 #### Get Urban Canopy Parameters (GHSL, WUMPOD, vegetation)
 
-`lcz_get_ucp()` · Group: 3 - Morphological parameters · `UCP stack` — raster, GeoTIFF (optional); `Values at stations (CSV)` — table, CSV (optional).
+`lcz_get_ucp()` · Group: 3 - Morphological parameters
 
 Downloads and aligns Urban Canopy Parameters (UCPs) — building height and fraction, vegetation cover and roughness — to your LCZ map.
 
 **When to use it.** Use this when you need urban-form covariates, for example as predictors for Interpolate with machine learning + UCP. You need internet access; raw layers are cached in ~/.lcz4r_cache/ucp. Without stations you get a raster stack; with stations you get a CSV of values at station points instead.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map | `LCZ_MAP` | Raster | Yes | no | — |
+| Stations (points, optional) | `STATIONS` | Vector layer | No | no | — |
+| GHSL (built-up and population) | `PROCESS_GHSL` | Yes/No | Yes | yes | default: Yes |
+| WUMPOD (building morphology) | `PROCESS_WUMPOD` | Yes/No | Yes | yes | default: Yes |
+| Vegetation and canopy cover | `PROCESS_VEGETATION` | Yes/No | Yes | yes | default: Yes |
+| Directional parameters (street canyons) | `PROCESS_DIRECTIONAL` | Yes/No | Yes | yes | default: Yes |
+| Parallel workers (0 = automatic) | `N_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+| Variables to process (comma separated, e.g. lf, lp, hgt, tree, urban_frc; empty = all) | `VARIABLES` | Text list | No | yes | — |
+| GHSL tile ids (comma separated, empty = automatic) | `GHSL_TILES` | Text list | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| UCP stack | `OUTPUT` | GeoTIFF | optional |
+| Values at stations (CSV) | `TABLE` | CSV | optional |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
 
 **Example — Build a UCP raster stack for a city**
 
@@ -530,11 +759,32 @@ Downloads and aligns Urban Canopy Parameters (UCPs) — building height and frac
 
 #### Get land surface temperature (GOES / Sentinel-3 / Landsat)
 
-`lcz_get_lst()` · Group: 4 - Remote sensing · `LST stack` — raster, GeoTIFF.
+`lcz_get_lst()` · Group: 4 - Remote sensing
 
 Builds a daily Land Surface Temperature (LST) stack aligned to your LCZ map from GOES, Sentinel-3 or Landsat.
 
 **When to use it.** Use this when you need satellite surface temperature for Surface UHI or for comparison with LCZ classes. Choose the source by region and resolution: GOES covers the Americas at roughly 2 km, Sentinel-3 is global at about 1 km, and Landsat is finer but has a longer revisit gap. Use both to let GOES cover the Americas and Sentinel-3 fill the remaining days.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Source | `SOURCE` | Choice | Yes | no | default: goes; options (4): goes, sentinel3, landsat, both |
+| Start date (YYYY-MM-DD) | `START_DATE` | Text | Yes | no | — |
+| End date (YYYY-MM-DD) | `END_DATE` | Text | Yes | no | — |
+| GOES satellite | `SATELLITE` | Choice | Yes | no | default: goes16; options (3): goes16, goes17, goes18 |
+| Target hour (local solar, for GOES) | `TARGET_HOUR` | Number | Yes | no | default: 13.0 |
+| Units | `UNITS` | Choice | Yes | no | default: C; options (2): C, K |
+| Use disk cache (re-use earlier downloads) | `CACHE` | Yes/No | Yes | yes | default: Yes |
+| Cache folder (empty = LCZ4py default) | `CACHE_DIR` | Text | No | yes | — |
+| Parallel downloads | `MAX_WORKERS` | Integer | Yes | yes | default: 8; min 1 |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| LST stack | `OUTPUT` | GeoTIFF | band names written in the GeoTIFF |
 
 **Example — Get ten days of summer LST for São Paulo**
 
@@ -562,11 +812,35 @@ Builds a daily Land Surface Temperature (LST) stack aligned to your LCZ map from
 
 #### Get Planetary Computer imagery
 
-`lcz_get_planetary_computer()` · Group: 4 - Remote sensing · `Imagery stack` — raster, GeoTIFF.
+`lcz_get_planetary_computer()` · Group: 4 - Remote sensing
 
 Downloads Sentinel-2, Landsat, land-cover, elevation and other Microsoft Planetary Computer layers, cropped and aligned to your LCZ map.
 
 **When to use it.** Use this to obtain the optical bands needed for spectral indices (NDVI, NDBI, NDWI), or static layers such as land cover and elevation. Planetary Computer is free and anonymous. Time-varying collections need a start and end date; static collections ignore dates.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Collection | `COLLECTION` | Choice | Yes | no | default: sentinel-2-l2a; options (7): sentinel-2-l2a, landsat, worldcover, biodiversity, landcover-cci, elevation, surface-water |
+| Assets/bands (empty = defaults; Sentinel-2: B04,B03,B02,B08 + B11,B12 for SWIR; Landsat: red,green,blue,nir08 + swir16,swir22) | `ASSETS` | Text list | No | no | — |
+| Start date (YYYY-MM-DD) | `START_DATE` | Text | No | no | — |
+| End date (YYYY-MM-DD) | `END_DATE` | Text | No | no | — |
+| Max cloud cover (%) | `MAX_CLOUD_COVER` | Number | Yes | no | default: 30.0 |
+| Max scenes | `MAX_ITEMS` | Integer | Yes | yes | default: 10 |
+| Use disk cache (re-use earlier downloads) | `CACHE` | Yes/No | Yes | yes | default: Yes |
+| Cache folder (empty = LCZ4py default) | `CACHE_DIR` | Text | No | yes | — |
+| Parallel downloads | `MAX_WORKERS` | Integer | Yes | yes | default: 8; min 1 |
+| Any other Planetary Computer collection id (overrides Collection; then also fill Assets) | `COLLECTION_ID` → `collection` | Text | No | yes | — |
+| STAC cloud-cover property (rarely needed) | `CLOUD_COVER_PROPERTY` | Text | No | yes | — |
+| Resampling (empty = automatic per collection) | `RESAMPLING` | Choice | No | yes | options (7): (none), nearest, bilinear, cubic, cubic_spline, lanczos, average |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Imagery stack | `OUTPUT` | GeoTIFF | band names written in the GeoTIFF |
 
 **Example — Download a cloud-free summer Sentinel-2 stack**
 
@@ -595,16 +869,30 @@ Downloads Sentinel-2, Landsat, land-cover, elevation and other Microsoft Planeta
 
 #### Compute spectral indices
 
-`lcz_get_indices()` · Group: 4 - Remote sensing · `Indices stack` — raster, GeoTIFF.
+`lcz_get_indices()` · Group: 4 - Remote sensing
 
 Computes spectral indices such as NDVI, NDBI and NDWI from a Planetary Computer imagery stack, keeping the LCZ grid.
 
-**When to use it.** Use this after Get Planetary Computer imagery. Each index needs specific bands: NDVI needs red and near-infrared (B04 and B08 for Sentinel-2), while NDBI and MNDWI also need short-wave infrared (B11). Check that the input stack contains those bands.
+**When to use it.** Use this after Get Planetary Computer imagery. Each index needs specific bands: NDVI needs red and near-infrared (B04 and B08 for Sentinel-2), while NDBI, MNDWI, NDMI, BSI and BUI also need short-wave infrared (B11 or B12), and LST needs a Landsat thermal band. The default bands of Get Planetary Computer imagery (red, green, blue, near-infrared) allow 28 of the 56 indices; add the SWIR assets there for the rest.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| Imagery stack | `STACK` → `x` | Raster | Yes | no | — |
+| Indices (none selected = every index the bands allow) | `INDICES` | Multiple choice | No | no | options (56): NDVI, EVI, SAVI, MSAVI, GNDVI, GRNDVI, ARVI, VARI, CIG, CVI, TVI, OSAVI, RDVI, DVI, IPVI, WDVI, TNDVI, UVI, NDWI, MNDWI, NDMI, MSI, LSWI, AWEI_NSH, AWEI_SH, WI, NDPI, MNDWI2, SWI, NDTI, NDBI, IBI, EBBI, UI, BAEI, NBAI, BUI, VIBI, BRBA, NBLI, UTFVI, ISA, BSI, SI, BI, CI, RI, SBI, CARI, GSI, SOIL_MOISTURE, IRON_OXIDE, FERROUS_IRON, SOIL_COMPOSITION, LST_K, LST_C |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Indices stack | `OUTPUT` | GeoTIFF | band names written in the GeoTIFF |
 
 **Example — Compute vegetation, built-up and water indices**
 
 1. Connect the Sentinel-2 stack from Get Planetary Computer imagery to Imagery stack.
-2. In Indices, keep NDVI, NDBI and NDWI selected, or add EVI and others as needed.
+2. In Indices, leave the selection empty to compute every index the bands allow, or select a few, such as NDVI and NDWI. NDBI needs the B11 asset in the imagery stack.
 3. Set the output path for Indices stack and click Run.
 
 **What you get.** A multi-band GeoTIFF with one band per requested index, named by index. Pixels outside the LCZ footprint or missing in the source stay NoData. Use the stack in Statistics of spectral indices per LCZ or Plot LCZ morphological parameters.
@@ -627,20 +915,52 @@ Computes spectral indices such as NDVI, NDBI and NDWI from a Planetary Computer 
 
 #### Statistics of spectral indices per LCZ
 
-`lcz_cal_indices()` · Group: 4 - Remote sensing · `Table (CSV)` — table, CSV; `Figure (PNG)` — figure, PNG.
+`lcz_cal_indices()` · Group: 4 - Remote sensing
 
-Summarises each spectral index by LCZ class and plots box or bar charts with a statistics table.
+Summarises each spectral index by LCZ class and plots box, bar, scatter, radar, correlation or effect-size charts with a statistics table.
 
-**When to use it.** Use this after Compute spectral indices, with the same LCZ map. It shows whether, for example, NDVI or NDBI differs consistently among LCZ classes.
+**When to use it.** Use this after Compute spectral indices, with the same LCZ map. It shows whether, for example, NDVI or NDBI differs consistently among LCZ classes. Chart type box, bar, both or all gives class summaries; scatter needs X and Y index names (for example NDVI and NDBI) and optionally a third index for marker size under Advanced parameters; radar compares profiles per class; effect_size shows Cohen's d between built (LCZ 1–10) and natural (LCZ 11–17) classes.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map | `LCZ_MAP` | Raster | Yes | no | — |
+| Indices stack | `INDICES_X` | Raster | Yes | no | — |
+| Indices (empty = all) | `INDICES` | Text list | No | no | — |
+| Chart type | `PLOT_TYPE` | Choice | Yes | no | default: box; options (8): box, bar, both, scatter, radar, correlation, effect_size, all |
+| Use colour-blind palette | `INCLUSIVE` | Yes/No | Yes | yes | default: No |
+| Title | `TITLE` | Text | No | yes | — |
+| Caption | `CAPTION` | Text | No | yes | — |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Scatter: X index (e.g. NDVI) | `INDEX_X` | Text | No | no | — |
+| Scatter: Y index (e.g. NDBI) | `INDEX_Y` | Text | No | no | — |
+| Scatter: third index controlling marker size | `SIZE_BY` | Text | No | yes | — |
+| Radar: restrict to these LCZ classes (e.g. 2,3,6) | `LCZ_CLASSES` | Integer list | No | yes | — |
+| Radar: normalise axes | `NORMALIZE_RADAR` | Yes/No | Yes | yes | default: Yes |
+| Confidence level of bar-chart error bars | `CONFIDENCE` | Number | Yes | yes | default: 0.95; min 0.5; max 0.999 |
+| Subtitle | `SUBTITLE` | Text | No | yes | — |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Table (CSV) | `TABLE` | CSV | — |
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Compare NDVI across LCZ classes**
 
-1. Connect the LCZ map and the spectral-index stack to Indices stack.
+1. Connect the LCZ map and the spectral-index stack to LCZ map and Indices stack.
 2. Leave Indices empty to use every band, or list only NDVI, NDBI.
-3. Set Chart type to box (or bar / both), choose a Figure style and output paths for Table (CSV) and Figure (PNG).
-4. Click Run.
+3. Set Chart type to box (or bar / both / effect_size). For scatter, fill Scatter: X index and Scatter: Y index under Advanced parameters.
+4. Choose a Figure style and Table (CSV) / Figure (PNG) paths, then click Run.
 
-**What you get.** A long-format CSV table with one row per index and LCZ class (count, mean, median, standard deviation, minimum, maximum, quartiles and 95% confidence limits), plus box or bar charts. Box plots show the full distribution; bars show class means with confidence intervals.
+**What you get.** A long-format CSV table with one row per index and LCZ class (count, mean, median, standard deviation, minimum, maximum, quartiles and 95% confidence limits), plus the chosen chart. Box plots show the full distribution, bars show class means with confidence intervals, effect_size ranks indices by Cohen's d between built and natural classes, and radar compares several indices at once.
 
 **Key terms.**
 
@@ -656,17 +976,83 @@ Summarises each spectral index by LCZ class and plots box or bar charts with a s
 
 ---
 
-### 5 - Gridded climate and environment (7 tools)
+### 5 - Gridded climate and environment (8 tools)
+
+<a id="lcz_get_meta_tree"></a>
+
+#### Get canopy height (Meta global tree height)
+
+`lcz_get_meta_tree()` · Group: 5 - Gridded climate and environment
+
+Downloads the Meta/WRI global canopy-height map (CHM v2) clipped to your city or polygon.
+
+**When to use it.** Use this when you need vegetation height as an environmental covariate, for example to compare tree cover across LCZ classes. It is not an LCZ map. The default 10 m resolution is a practical balance; set Resolution (m) to 0 under Advanced parameters to keep the native ~1.2 m, which produces very large files (about 700 000 pixels per km²). The output is in EPSG:3857 (Web Mercator), and results are cached so a repeated request for the same area and resolution is instant.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| City (name, resolved by OpenStreetMap) | `CITY` | Text | One of the two | no | — |
+| ...or area of interest (polygons) | `ROI` | Vector layer | One of the two | no | — |
+| Resolution (m) (0 = native ~1.2 m: about 700 000 pixels per km²) | `RES` | Number | Yes | yes | default: 10.0; min 0 |
+| Use disk cache (re-use earlier downloads) | `CACHE` | Yes/No | Yes | yes | default: Yes |
+| Cache folder (empty = ~/.lcz4r_cache) | `CACHE_DIR` | Text | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Canopy height | `OUTPUT` | GeoTIFF | — |
+
+**Example — Get canopy height for a city**
+
+1. In City, type Juiz de Fora and leave the area-of-interest field empty.
+2. Keep Resolution (m) at 10 (or raise it to 20 for a lighter file).
+3. Set the output path for Canopy height and click Run.
+
+**What you get.** A GeoTIFF of canopy height in metres (255 = no data), aligned to your study area. Use it with Plot LCZ vs. continuous variable to compare vegetation height between LCZ classes.
+
+**Key terms.**
+
+- **CHM** — vegetation height above the ground, in metres, usually derived from satellite or airborne lidar.
+- **GeoTIFF** — a TIFF image that also stores its map projection and pixel coordinates, so GIS software can place it in space.
+- **ROI** — the area you want to study, supplied as a polygon layer (or selected features) instead of a city name.
+- **LCZ map** — a GeoTIFF whose pixel values are LCZ class codes 1–17. Value 0 means no data. LCZ4QGIS writes it with the official LCZ colour table.
+
+**Related tools.** [Plot LCZ vs. continuous variable](#plot_lcz_relationship), [Get Urban Canopy Parameters (GHSL, WUMPOD, vegetation)](#lcz_get_ucp), [Get LCZ parameters (34 morphological and thermal)](#lcz_get_parameters)
+
+**Sources and tutorials.** [Source code (LCZ4py)](https://github.com/ByMaxAnjos/LCZ4py/blob/main/LCZ4py/general/lcz_get_meta_tree.py) · [Tutorial notebook (English, Colab)](https://colab.research.google.com/github/ByMaxAnjos/LCZ4py/blob/main/notebooks/general/06_urban_canopy_parameters.en.ipynb) · [Tutorial notebook (português, Colab)](https://colab.research.google.com/github/ByMaxAnjos/LCZ4py/blob/main/notebooks/general/06_urban_canopy_parameters.pt.ipynb) · [Meta/WRI Canopy Height Map v2 (AWS Open Data)](https://registry.opendata.aws/dataforgood-fb-forestsv2/)
+
+---
 
 <a id="lcz_grid_chirps"></a>
 
 #### CHIRPS rainfall on the LCZ grid
 
-`lcz_grid_chirps()` · Group: 5 - Gridded climate and environment · `Rainfall stack` — raster, GeoTIFF.
+`lcz_grid_chirps()` · Group: 5 - Gridded climate and environment
 
 Downloads CHIRPS rainfall (monthly, daily or annual) and resamples it onto your LCZ grid.
 
 **When to use it.** Use this for rainfall context, water balance or as input to SPI. CHIRPS is quasi-global at about 5.5 km. Set the time step, years and optional months; leave Months empty for all twelve.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Resolution | `RESOLUTION` | Choice | Yes | no | default: monthly; options (3): monthly, daily, annual |
+| Years (e.g. 2020,2021 or 2015-2020) | `YEARS` | Integer list | Yes | no | — |
+| Months (empty = all) | `MONTHS` | Integer list | No | no | — |
+| Resampling | `RESAMPLING` | Choice | Yes | yes | default: average; options (3): average, bilinear, nearest |
+| Use disk cache (re-use earlier downloads) | `CACHE` | Yes/No | Yes | yes | default: Yes |
+| Cache folder (empty = ~/.lcz4r_cache/grid/chirps) | `CACHE_DIR` | Text | No | yes | — |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Rainfall stack | `OUTPUT` | GeoTIFF | band names written in the GeoTIFF |
 
 **Example — Download monthly rainfall for early 2023**
 
@@ -692,11 +1078,30 @@ Downloads CHIRPS rainfall (monthly, daily or annual) and resamples it onto your 
 
 #### ERA5-Land daily on the LCZ grid (Latin America)
 
-`lcz_grid_era5()` · Group: 5 - Gridded climate and environment · `ERA5 stack` — raster, GeoTIFF.
+`lcz_grid_era5()` · Group: 5 - Gridded climate and environment
 
 Downloads ERA5-Land daily climate variables for Latin America (no account needed) and aligns them to your LCZ grid.
 
 **When to use it.** Use this for daily climate variables over Latin America. It needs no credentials. For any other region, or for monthly means worldwide, use ERA5 on the LCZ grid (global, CDS API) instead. Variable codes are t2m (mean 2 m air temperature), t2m_max and t2m_min (daily extremes), td2m (dewpoint), u10 and v10 (wind components), sp (surface pressure) and tp (total precipitation).
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Years (e.g. 2020,2021 or 2015-2020) | `YEARS` | Integer list | Yes | no | — |
+| Months (empty = all) | `MONTHS` | Integer list | No | no | — |
+| Variables | `VARS` | Multiple choice | Yes | no | default: t2m, tp; options (8): t2m, t2m_max, t2m_min, td2m, u10, v10, sp, tp |
+| Resampling | `RESAMPLING` | Choice | Yes | yes | default: average; options (3): average, bilinear, nearest |
+| Use disk cache (re-use earlier downloads) | `CACHE` | Yes/No | Yes | yes | default: Yes |
+| Cache folder (empty = ~/.lcz4r_cache/grid/era5) | `CACHE_DIR` | Text | No | yes | — |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| ERA5 stack | `OUTPUT` | GeoTIFF | band names written in the GeoTIFF |
 
 **Example — Get daily temperature and rainfall for Montevideo**
 
@@ -723,11 +1128,32 @@ Downloads ERA5-Land daily climate variables for Latin America (no account needed
 
 #### ERA5-Land monthly on the LCZ grid (global, CDS API)
 
-`lcz_grid_era5_global()` · Group: 5 - Gridded climate and environment · `ERA5 stack` — raster, GeoTIFF.
+`lcz_grid_era5_global()` · Group: 5 - Gridded climate and environment
 
 Downloads global ERA5-Land monthly means through the Copernicus CDS API and aligns them to your LCZ grid.
 
 **When to use it.** Use this for any region outside Latin America, or when monthly means are enough. It needs a free Copernicus CDS account and API key. Create a QGIS authentication configuration (Basic authentication, with your CDS key as the password) and select it in CDS credentials. Monthly means offer t2m, td2m, u10, v10, sp and tp, but not daily maximum/minimum temperature.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Years (e.g. 2020,2021 or 2015-2020) | `YEARS` | Integer list | Yes | no | — |
+| Months (empty = all) | `MONTHS` | Integer list | No | no | — |
+| Variables | `VARS` | Multiple choice | Yes | no | default: t2m, tp; options (7): t2m, td2m, u10, v10, sp, tp, skt |
+| CDS credentials (QGIS auth config, password = API key) | `CDS_AUTH` | Authentication config | No | no | — |
+| CDS URL (empty = default) | `CDS_URL` | Text | No | yes | — |
+| Use disk cache (re-use earlier downloads) | `CACHE` | Yes/No | Yes | yes | default: Yes |
+| Cache folder (empty = ~/.lcz4r_cache/grid/era5_global) | `CACHE_DIR` | Text | No | yes | — |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+| Resampling | `RESAMPLING` | Choice | Yes | yes | default: average; options (3): average, bilinear, nearest |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| ERA5 stack | `OUTPUT` | GeoTIFF | band names written in the GeoTIFF |
 
 **Example — Get global monthly ERA5-Land for Berlin**
 
@@ -755,11 +1181,30 @@ Downloads global ERA5-Land monthly means through the Copernicus CDS API and alig
 
 #### Drought index (PDSI) on the LCZ grid
 
-`lcz_grid_pdsi()` · Group: 5 - Gridded climate and environment · `PDSI stack` — raster, GeoTIFF.
+`lcz_grid_pdsi()` · Group: 5 - Gridded climate and environment
 
 Downloads the monthly Palmer Drought Severity Index (PDSI) from TerraClimate and resamples it onto your LCZ grid.
 
 **When to use it.** Use this to add drought context to an LCZ study. PDSI is precomputed upstream, so no calibration period is needed. Leave Years empty to use the last two complete years.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Years | `YEARS` | Integer list | No | no | — |
+| Months (empty = all) | `MONTHS` | Integer list | No | no | — |
+| Resampling | `RESAMPLING` | Choice | Yes | yes | default: average; options (3): average, bilinear, nearest |
+| Use disk cache (re-use earlier downloads) | `CACHE` | Yes/No | Yes | yes | default: Yes |
+| Cache folder (empty = ~/.lcz4r_cache/grid/pdsi) | `CACHE_DIR` | Text | No | yes | — |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+| Data source | `SOURCE` | Choice | Yes | yes | default: terraclimate; options (2): terraclimate, noaa_psl |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| PDSI stack | `OUTPUT` | GeoTIFF | band names written in the GeoTIFF |
 
 **Example — Get monthly PDSI for 2023**
 
@@ -785,11 +1230,31 @@ Downloads the monthly Palmer Drought Severity Index (PDSI) from TerraClimate and
 
 #### Air pollution (GHAP) on the LCZ grid
 
-`lcz_grid_pollution_ghap()` · Group: 5 - Gridded climate and environment · `Pollution stack` — raster, GeoTIFF.
+`lcz_grid_pollution_ghap()` · Group: 5 - Gridded climate and environment
 
 Downloads GHAP air-pollution layers (PM2.5, O3, CO) and aligns them to your LCZ grid.
 
 **When to use it.** Use this for air-quality context without credentials. Choose Pollutants, Resolution and optional years/months. Note that O3 and CO are available only as annual data; PM2.5 also has monthly and daily products.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Pollutants | `POLLUTANTS` | Multiple choice | Yes | no | default: pm25; options (4): pm25, no2, o3, co |
+| Resolution (O3 and CO are annual only) | `RESOLUTION` | Choice | Yes | no | default: monthly; options (3): monthly, daily, annual |
+| Years | `YEARS` | Integer list | No | no | — |
+| Months (empty = all) | `MONTHS` | Integer list | No | no | — |
+| Resampling | `RESAMPLING` | Choice | Yes | yes | default: average; options (3): average, bilinear, nearest |
+| Use disk cache (re-use earlier downloads) | `CACHE` | Yes/No | Yes | yes | default: Yes |
+| Cache folder (empty = ~/.lcz4r_cache/grid/ghap) | `CACHE_DIR` | Text | No | yes | — |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Pollution stack | `OUTPUT` | GeoTIFF | band names written in the GeoTIFF |
 
 **Example — Get monthly PM2.5 for a summer**
 
@@ -815,11 +1280,33 @@ Downloads GHAP air-pollution layers (PM2.5, O3, CO) and aligns them to your LCZ 
 
 #### Air pollution (MERRA-2) on the LCZ grid
 
-`lcz_grid_pollution_merra2()` · Group: 5 - Gridded climate and environment · `Pollution stack` — raster, GeoTIFF.
+`lcz_grid_pollution_merra2()` · Group: 5 - Gridded climate and environment
 
 Downloads NASA MERRA-2 aerosol layers (PM2.5, AOD, SO2) and aligns them to your LCZ grid.
 
 **When to use it.** Use this when you need MERRA-2 aerosols or AOD. It requires a free NASA Earthdata Login. In QGIS, create a Basic authentication configuration with your Earthdata username and password, then select it in Earthdata credentials. SO2 is monthly only.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Pollutants | `POLLUTANTS` | Multiple choice | Yes | no | default: pm25, aod; options (3): pm25, aod, so2 |
+| Resolution | `RESOLUTION` | Choice | Yes | no | default: monthly; options (2): monthly, daily |
+| Years | `YEARS` | Integer list | No | no | — |
+| Months (empty = all) | `MONTHS` | Integer list | No | no | — |
+| Earthdata credentials (QGIS auth config) | `EARTHDATA_AUTH` | Authentication config | No | no | — |
+| Resampling | `RESAMPLING` | Choice | Yes | yes | default: average; options (3): average, bilinear, nearest |
+| Use disk cache (re-use earlier downloads) | `CACHE` | Yes/No | Yes | yes | default: Yes |
+| Cache folder (empty = ~/.lcz4r_cache/grid/merra2) | `CACHE_DIR` | Text | No | yes | — |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+| Path of a .netrc file with Earthdata login (instead of credentials) | `NETRC_PATH` | Text | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Pollution stack | `OUTPUT` | GeoTIFF | band names written in the GeoTIFF |
 
 **Example — Get monthly PM2.5 and AOD for 2023**
 
@@ -846,11 +1333,35 @@ Downloads NASA MERRA-2 aerosol layers (PM2.5, AOD, SO2) and aligns them to your 
 
 #### Statistics of a gridded stack per LCZ
 
-`lcz_cal_indexes()` · Group: 5 - Gridded climate and environment · `Table (CSV)` — table, CSV; `Figure (PNG)` — figure, PNG.
+`lcz_cal_indexes()` · Group: 5 - Gridded climate and environment
 
 Summarises any band of an LCZ-aligned gridded stack (rainfall, ERA5, PDSI, pollution or LST) by LCZ class.
 
 **When to use it.** Use this after any gridded download tool to compute zonal statistics for each LCZ class. The stack must be the GeoTIFF produced by that tool, on the same grid as the LCZ map. Leave Band empty to pool all bands, or give a band name or its 1-based number.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Gridded stack | `GRID_STACK` → `grid_result` | Raster | Yes | no | — |
+| Band (name, or number starting at 1; empty = all bands) | `BAND` | Text | No | no | — |
+| Variable label | `VARIABLE_NAME` | Text | No | no | — |
+| Units | `UNITS` | Text | No | no | — |
+| Use colour-blind palette | `INCLUSIVE` | Yes/No | Yes | yes | default: No |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Table (CSV) | `TABLE` | CSV | — |
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Summarise monthly CHIRPS rainfall by LCZ**
 
@@ -881,11 +1392,50 @@ Summarises any band of an LCZ-aligned gridded stack (rainfall, ERA5, PDSI, pollu
 
 #### LCZ time series
 
-`lcz_ts()` · Group: 6 - Time series and anomalies · `Figure (PNG)` — figure, PNG; `Table (CSV)` — table, CSV (optional).
+`lcz_ts()` · Group: 6 - Time series and anomalies
 
 Plots a time series of station observations, such as air temperature, averaged and compared by LCZ class.
 
 **When to use it.** Use this with an LCZ map and station observations. Each station is assigned to the LCZ class at its location. Choose an averaging frequency (hour to year) and optionally split the chart by season, month or time of day.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Station observations (points or table) | `STATIONS` | Station layer or table | Yes | no | — |
+| Date/time field | `STATIONS_DATE` | Field | Yes | no | — |
+| Variable (field) | `STATIONS_VALUE` | Field | Yes | no | — |
+| Station id field | `STATIONS_STATION` | Field | Yes | no | — |
+| Latitude field (if not point geometry) | `STATIONS_LAT` | Field | No | yes | — |
+| Longitude field (if not point geometry) | `STATIONS_LON` | Field | No | yes | — |
+| Time frequency | `TIME_FREQ` | Choice | Yes | no | default: hour; options (5): hour, day, week, month, year |
+| Split by | `BY` | Choice | No | no | options (11): (none), year, season, seasonyear, month, monthyear, weekday, weekend, site, dst, daylight |
+| Chart type | `PLOT_TYPE` | Choice | Yes | no | default: basic_line; options (2): basic_line, heatmap |
+| Line palette (MetBrewer) | `PALETTE` | Choice | Yes | yes | default: VanGogh2; options (16): VanGogh2, VanGogh1, VanGogh3, Archambault, Greek, Hokusai2, Hokusai3, Pissarro, Tam, Renoir, Manet, Demuth, Troy, Ingres, Cassatt1, Cassatt2 |
+| X label | `XLAB` | Text | No | yes | — |
+| Y label | `YLAB` | Text | No | yes | — |
+| Title | `TITLE` | Text | No | yes | — |
+| Caption | `CAPTION` | Text | No | yes | — |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Filter: years (e.g. 2020,2021) | `YEAR` | Integer list | No | yes | — |
+| Filter: months (e.g. 6,7,8) | `MONTH` | Integer list | No | yes | — |
+| Filter: start (YYYY-MM-DD) | `START` | Text | No | yes | — |
+| Filter: end (YYYY-MM-DD) | `END` | Text | No | yes | — |
+| Heatmap facet column (e.g. lcz, station) | `FACET_PLOT` | Text | Yes | yes | default: lcz |
+| Filter: days of month (e.g. 1,15) | `DAY` | Integer list | No | yes | — |
+| Filter: hours (e.g. 12,13,14) | `HOUR` | Integer list | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Table (CSV) | `TABLE` | CSV | optional |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Hourly air temperature by LCZ in Berlin**
 
@@ -912,11 +1462,46 @@ Plots a time series of station observations, such as air temperature, averaged a
 
 #### Temperature anomalies per LCZ
 
-`lcz_anomaly()` · Group: 6 - Time series and anomalies · `Figure (PNG)` — figure, PNG; `Table (CSV)` — table, CSV (optional).
+`lcz_anomaly()` · Group: 6 - Time series and anomalies
 
 Shows how much each station, and its LCZ class, is warmer or cooler than the network average.
 
 **When to use it.** Use this to compare stations or LCZ classes against the mean of all stations for the chosen period. Positive anomalies are warmer than the network mean, negative anomalies are cooler.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Station observations (points or table) | `STATIONS` | Station layer or table | Yes | no | — |
+| Date/time field | `STATIONS_DATE` | Field | Yes | no | — |
+| Variable (field) | `STATIONS_VALUE` | Field | Yes | no | — |
+| Station id field | `STATIONS_STATION` | Field | Yes | no | — |
+| Latitude field (if not point geometry) | `STATIONS_LAT` | Field | No | yes | — |
+| Longitude field (if not point geometry) | `STATIONS_LON` | Field | No | yes | — |
+| Chart type | `PLOT_TYPE` | Choice | Yes | no | default: diverging_bar; options (5): diverging_bar, bar, dot, lollipop, scatter |
+| Split by | `BY` | Choice | No | no | options (11): (none), year, season, seasonyear, month, monthyear, weekday, weekend, site, dst, daylight |
+| Use colour-blind palette | `INCLUSIVE` | Yes/No | Yes | yes | default: No |
+| Title | `TITLE` | Text | No | yes | — |
+| Caption | `CAPTION` | Text | No | yes | — |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Filter: years (e.g. 2020,2021) | `YEAR` | Integer list | No | yes | — |
+| Filter: months (e.g. 6,7,8) | `MONTH` | Integer list | No | yes | — |
+| Filter: start (YYYY-MM-DD) | `START` | Text | No | yes | — |
+| Filter: end (YYYY-MM-DD) | `END` | Text | No | yes | — |
+| Filter: days of month (e.g. 1,15) | `DAY` | Integer list | No | yes | — |
+| Filter: hours (e.g. 12,13,14) | `HOUR` | Integer list | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Table (CSV) | `TABLE` | CSV | optional |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Which LCZ classes are warmest in Berlin?**
 
@@ -943,11 +1528,43 @@ Shows how much each station, and its LCZ class, is warmer or cooler than the net
 
 #### Anomaly map (interpolated)
 
-`lcz_anomaly_map()` · Group: 6 - Time series and anomalies · `Anomaly raster` — raster, GeoTIFF.
+`lcz_anomaly_map()` · Group: 6 - Time series and anomalies
 
 Interpolates station anomalies relative to the network mean into a raster aligned to the LCZ map.
 
 **When to use it.** Use this to turn station anomalies into a continuous map. You need at least two stations sharing each time step. Kriging is the default; LCZ as drift (external drift kriging) uses the LCZ class pattern as a trend when at least two LCZ classes are present.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Station observations (points or table) | `STATIONS` | Station layer or table | Yes | no | — |
+| Date/time field | `STATIONS_DATE` | Field | Yes | no | — |
+| Variable (field) | `STATIONS_VALUE` | Field | Yes | no | — |
+| Station id field | `STATIONS_STATION` | Field | Yes | no | — |
+| Latitude field (if not point geometry) | `STATIONS_LAT` | Field | No | yes | — |
+| Longitude field (if not point geometry) | `STATIONS_LON` | Field | No | yes | — |
+| Spatial resolution (m) | `SP_RES` | Number | Yes | no | default: 100.0 |
+| Temporal resolution | `TP_RES` | Choice | Yes | no | default: hour; options (2): hour, day |
+| Split by | `BY` | Choice | No | no | options (11): (none), year, season, seasonyear, month, monthyear, weekday, weekend, site, dst, daylight |
+| Method | `METHOD` | Choice | Yes | no | default: krige; options (3): krige, rbf, idw |
+| Variogram model | `VG_MODEL` | Choice | Yes | yes | default: Sph; options (4): Sph, Exp, Gau, Ste |
+| Use LCZ as drift | `LCZINTERP` → `LCZinterp` | Yes/No | Yes | yes | default: Yes |
+| Filter: years (e.g. 2020,2021) | `YEAR` | Integer list | No | yes | — |
+| Filter: months (e.g. 6,7,8) | `MONTH` | Integer list | No | yes | — |
+| Filter: start (YYYY-MM-DD) | `START` | Text | No | yes | — |
+| Filter: end (YYYY-MM-DD) | `END` | Text | No | yes | — |
+| Parallel jobs (-1 = all cores) | `N_JOBS` | Integer | Yes | yes | default: -1; min -1 |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+| Filter: days of month (e.g. 1,15) | `DAY` | Integer list | No | yes | — |
+| Filter: hours (e.g. 12,13,14) | `HOUR` | Integer list | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Anomaly raster | `OUTPUT` | GeoTIFF | — |
 
 **Example — Map temperature anomalies across Berlin**
 
@@ -978,11 +1595,52 @@ Interpolates station anomalies relative to the network mean into a raster aligne
 
 #### Air UHI intensity
 
-`lcz_uhi_intensity()` · Group: 7 - Urban heat island · `Figure (PNG)` — figure, PNG; `Table (CSV)` — table, CSV (optional).
+`lcz_uhi_intensity()` · Group: 7 - Urban heat island
 
 Calculates air Urban Heat Island (UHI) intensity from station data: mean urban temperature minus mean rural temperature.
 
 **When to use it.** Use this with station air temperature and an LCZ map. With Method LCZ, built classes 1–10 are urban and natural classes 11–16 are rural (water, class 17, is excluded). With Method manual, list urban and rural station IDs yourself.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Station observations (points or table) | `STATIONS` | Station layer or table | Yes | no | — |
+| Date/time field | `STATIONS_DATE` | Field | Yes | no | — |
+| Variable (field) | `STATIONS_VALUE` | Field | Yes | no | — |
+| Station id field | `STATIONS_STATION` | Field | Yes | no | — |
+| Latitude field (if not point geometry) | `STATIONS_LAT` | Field | No | yes | — |
+| Longitude field (if not point geometry) | `STATIONS_LON` | Field | No | yes | — |
+| Time frequency | `TIME_FREQ` | Choice | Yes | no | default: hour; options (4): hour, day, month, year |
+| Split by | `BY` | Choice | No | no | options (11): (none), year, season, seasonyear, month, monthyear, weekday, weekend, site, dst, daylight |
+| Urban/rural definition (LCZ 1–10 = urban, 11–16 = rural) | `METHOD` | Choice | Yes | no | default: LCZ; options (2): LCZ, manual |
+| Urban station ids (manual) | `T_URBAN` → `T_urban` | Text list | No | no | — |
+| Rural station ids (manual) | `T_RURAL` → `T_rural` | Text list | No | no | — |
+| Group urban/rural in one panel | `GROUP` | Yes/No | Yes | yes | default: No |
+| Title | `TITLE` | Text | No | yes | — |
+| Caption | `CAPTION` | Text | No | yes | — |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Filter: years (e.g. 2020,2021) | `YEAR` | Integer list | No | yes | — |
+| Filter: months (e.g. 6,7,8) | `MONTH` | Integer list | No | yes | — |
+| Filter: start (YYYY-MM-DD) | `START` | Text | No | yes | — |
+| Filter: end (YYYY-MM-DD) | `END` | Text | No | yes | — |
+| X axis label | `XLAB` | Text | No | yes | — |
+| Y axis label (urban) | `YLAB` | Text | No | yes | — |
+| Y axis label (rural, grouped plot) | `YLAB2` | Text | No | yes | — |
+| Filter: days of month (e.g. 1,15) | `DAY` | Integer list | No | yes | — |
+| Filter: hours (e.g. 12,13,14) | `HOUR` | Integer list | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Table (CSV) | `TABLE` | CSV | optional |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Hourly air UHI intensity in Berlin**
 
@@ -1010,11 +1668,42 @@ Calculates air Urban Heat Island (UHI) intensity from station data: mean urban t
 
 #### Surface UHI (LST-based)
 
-`lcz_uhi_surface()` · Group: 7 - Urban heat island · `Table (CSV)` — table, CSV (optional); `Figure (PNG)` — figure, PNG; `SUHI raster` — raster, GeoTIFF (optional).
+`lcz_uhi_surface()` · Group: 7 - Urban heat island
 
 Calculates Surface Urban Heat Island (SUHI) metrics from an LST stack and LCZ map, from simple urban–rural differences to hotspots and persistence.
 
 **When to use it.** Use this after Get land surface temperature. Choose one method per run for a single clear result. Urban_rural compares urban and rural mean LST; percentile uses a low rural percentile as baseline; lcz compares each class with the reference LCZ; utfvi maps thermal comfort classes; hotspot finds significant hot/cold clusters; transect builds an urban–rural gradient; persistence maps how often each pixel is hotter than the rural baseline.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map | `LCZ_MAP` | Raster | Yes | no | — |
+| LST stack | `LST` → `lst_x` | Raster | Yes | no | — |
+| Method | `METHOD` | Choice | Yes | no | default: urban_rural; options (8): urban_rural, percentile, lcz, utfvi, hotspot, transect, persistence, all |
+| Reference LCZ (rural) | `REFERENCE_LCZ` | Integer | Yes | no | default: 14 |
+| Percentile | `PERCENTILE` | Number | Yes | yes | default: 10.0 |
+| Use colour-blind palette | `INCLUSIVE` | Yes/No | Yes | yes | default: No |
+| Title | `TITLE` | Text | No | yes | — |
+| Caption | `CAPTION` | Text | No | yes | — |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Hotspot: window size in pixels (odd) | `HOTSPOT_WINDOW` | Integer | Yes | yes | default: 3; min 3 |
+| Hotspot: confidence level | `HOTSPOT_CONFIDENCE` | Number | Yes | yes | default: 0.95; min 0.5; max 0.999 |
+| Persistence: degrees above the rural reference | `PERSISTENCE_THRESHOLD` | Number | Yes | yes | default: 1.0; min 0 |
+| Transect: distance bins | `N_BINS` | Integer | Yes | yes | default: 10; min 2 |
+| LST band for single-date methods (from 1; empty = most recent) | `DATE_INDEX` | Integer | No | yes | min 1 |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Table (CSV) | `TABLE` | CSV | optional |
+| Figure (PNG) | `FIGURE` | PNG | — |
+| SUHI raster | `OUTPUT` | GeoTIFF | optional |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Compare each LCZ class with low plants**
 
@@ -1045,11 +1734,43 @@ Calculates Surface Urban Heat Island (SUHI) metrics from an LST stack and LCZ ma
 
 #### Interpolate air temperature (kriging / RBF / IDW)
 
-`lcz_interp_map()` · Group: 8 - Interpolation and geostatistics · `Interpolated raster` — raster, GeoTIFF.
+`lcz_interp_map()` · Group: 8 - Interpolation and geostatistics
 
 Interpolates station air temperature or another variable onto a regular grid aligned to the LCZ map using kriging, RBF or IDW.
 
 **When to use it.** Use this when you need a continuous surface from station observations. Kriging with LCZ as drift is the LCZ-informed default. RBF and IDW are faster alternatives that ignore LCZ. Check quality first with Evaluate interpolation.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Station observations (points or table) | `STATIONS` | Station layer or table | Yes | no | — |
+| Date/time field | `STATIONS_DATE` | Field | Yes | no | — |
+| Variable (field) | `STATIONS_VALUE` | Field | Yes | no | — |
+| Station id field | `STATIONS_STATION` | Field | Yes | no | — |
+| Latitude field (if not point geometry) | `STATIONS_LAT` | Field | No | yes | — |
+| Longitude field (if not point geometry) | `STATIONS_LON` | Field | No | yes | — |
+| Spatial resolution (m) | `SP_RES` | Number | Yes | no | default: 100.0 |
+| Temporal resolution | `TP_RES` | Choice | Yes | no | default: hour; options (2): hour, day |
+| Split by | `BY` | Choice | No | no | options (11): (none), year, season, seasonyear, month, monthyear, weekday, weekend, site, dst, daylight |
+| Method | `METHOD` | Choice | Yes | no | default: krige; options (3): krige, rbf, idw |
+| Variogram model | `VG_MODEL` | Choice | Yes | yes | default: Sph; options (4): Sph, Exp, Gau, Ste |
+| Use LCZ as drift | `LCZINTERP` → `LCZinterp` | Yes/No | Yes | yes | default: Yes |
+| Filter: years (e.g. 2020,2021) | `YEAR` | Integer list | No | yes | — |
+| Filter: months (e.g. 6,7,8) | `MONTH` | Integer list | No | yes | — |
+| Filter: start (YYYY-MM-DD) | `START` | Text | No | yes | — |
+| Filter: end (YYYY-MM-DD) | `END` | Text | No | yes | — |
+| Parallel jobs (-1 = all cores) | `N_JOBS` | Integer | Yes | yes | default: -1; min -1 |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+| Filter: days of month (e.g. 1,15) | `DAY` | Integer list | No | yes | — |
+| Filter: hours (e.g. 12,13,14) | `HOUR` | Integer list | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Interpolated raster | `OUTPUT` | GeoTIFF | — |
 
 **Example — Kriging interpolation of Berlin air temperature**
 
@@ -1078,11 +1799,55 @@ Interpolates station air temperature or another variable onto a regular grid ali
 
 #### Interpolate with machine learning + UCP
 
-`lcz_interp_map_plus()` · Group: 8 - Interpolation and geostatistics · `Interpolated raster` — raster, GeoTIFF; `Uncertainty raster` — raster, GeoTIFF (optional); `Feature importance (CSV)` — table, CSV (optional).
+`lcz_interp_map_plus()` · Group: 8 - Interpolation and geostatistics
 
 Predicts a temperature surface from station data and Urban Canopy Parameters using Random Forest or linear regression (OLS), which suits areas with few stations.
 
 **When to use it.** Use this when station density is low and LCZ/UCP predictors can supply spatial detail. Choose Random Forest for non-linear relationships, or OLS for a fast, interpretable linear model. The first run downloads UCP layers and may take time.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Station observations (points or table) | `STATIONS` | Station layer or table | Yes | no | — |
+| Date/time field | `STATIONS_DATE` | Field | Yes | no | — |
+| Variable (field) | `STATIONS_VALUE` | Field | Yes | no | — |
+| Station id field | `STATIONS_STATION` | Field | Yes | no | — |
+| Latitude field (if not point geometry) | `STATIONS_LAT` | Field | No | yes | — |
+| Longitude field (if not point geometry) | `STATIONS_LON` | Field | No | yes | — |
+| Model | `ML_MODEL` | Choice | Yes | no | default: rf; options (2): rf, ols |
+| Spatial resolution (m) | `SP_RES` | Number | Yes | no | default: 100.0 |
+| Temporal resolution | `TP_RES` | Choice | Yes | no | default: hour; options (2): hour, day |
+| Split by | `BY` | Choice | No | no | options (11): (none), year, season, seasonyear, month, monthyear, weekday, weekend, site, dst, daylight |
+| UCP variables (comma separated, e.g. lf, lp, hgt, tree; empty = all) | `UCP_VARIABLES` | Text list | No | no | — |
+| Trees (rf) | `N_ESTIMATORS` | Integer | Yes | yes | default: 200 |
+| PCA on predictors | `USE_PCA` | Yes/No | Yes | yes | default: No |
+| Add LCZ parameters as predictors | `USE_LCZ_PARAMS` | Yes/No | Yes | yes | default: No |
+| GHSL (built-up and population) | `PROCESS_GHSL` | Yes/No | Yes | yes | default: Yes |
+| WUMPOD (building morphology) | `PROCESS_WUMPOD` | Yes/No | Yes | yes | default: Yes |
+| Vegetation and canopy cover | `PROCESS_VEGETATION` | Yes/No | Yes | yes | default: Yes |
+| Filter: years (e.g. 2020,2021) | `YEAR` | Integer list | No | yes | — |
+| Filter: months (e.g. 6,7,8) | `MONTH` | Integer list | No | yes | — |
+| Filter: start (YYYY-MM-DD) | `START` | Text | No | yes | — |
+| Filter: end (YYYY-MM-DD) | `END` | Text | No | yes | — |
+| Crop to this extent (lon/lat) | `BBOX` | Extent (lon/lat) | No | yes | — |
+| Minimum stations per group to fit a model | `MIN_SAMPLES` | Integer | Yes | yes | default: 3; min 2 |
+| PCA components to keep (0 = all) | `N_PCA_COMPONENTS` | Integer | Yes | yes | default: 0; min 0 |
+| Directional parameters | `PROCESS_DIRECTIONAL` | Yes/No | Yes | yes | default: No |
+| Parallel jobs (-1 = all cores) | `N_JOBS` | Integer | Yes | yes | default: -1; min -1 |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+| Filter: days of month (e.g. 1,15) | `DAY` | Integer list | No | yes | — |
+| Filter: hours (e.g. 12,13,14) | `HOUR` | Integer list | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Interpolated raster | `OUTPUT` | GeoTIFF | — |
+| Uncertainty raster | `UNCERTAINTY` | GeoTIFF | optional |
+| Feature importance (CSV) | `IMPORTANCE` | CSV | optional |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
 
 **Example — Random Forest interpolation with UCP for Berlin**
 
@@ -1111,11 +1876,45 @@ Predicts a temperature surface from station data and Urban Canopy Parameters usi
 
 #### Evaluate interpolation (LOOCV / hold-out)
 
-`lcz_interp_eval()` · Group: 8 - Interpolation and geostatistics · `Table (CSV)` — table, CSV.
+`lcz_interp_eval()` · Group: 8 - Interpolation and geostatistics
 
 Estimates how accurately kriging, RBF or IDW interpolation predicts station values, using leave-one-out or hold-out cross-validation.
 
 **When to use it.** Use this before trusting an interpolated map, or to compare methods. Leave One-out cross-validation is on by default; untick it to use a random hold-out split controlled by Train ratio.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Station observations (points or table) | `STATIONS` | Station layer or table | Yes | no | — |
+| Date/time field | `STATIONS_DATE` | Field | Yes | no | — |
+| Variable (field) | `STATIONS_VALUE` | Field | Yes | no | — |
+| Station id field | `STATIONS_STATION` | Field | Yes | no | — |
+| Latitude field (if not point geometry) | `STATIONS_LAT` | Field | No | yes | — |
+| Longitude field (if not point geometry) | `STATIONS_LON` | Field | No | yes | — |
+| Leave-one-out cross-validation | `LOOCV` → `LOOCV` | Yes/No | Yes | no | default: Yes |
+| Train ratio (hold-out) | `SPLIT_RATIO` | Number | Yes | yes | default: 0.8 |
+| Spatial resolution (m) | `SP_RES` | Number | Yes | no | default: 100.0 |
+| Temporal resolution | `TP_RES` | Choice | Yes | no | default: hour; options (2): hour, day |
+| Variogram model | `VG_MODEL` | Choice | Yes | yes | default: Sph; options (4): Sph, Exp, Gau, Ste |
+| Use LCZ as drift | `LCZINTERP` → `LCZinterp` | Yes/No | Yes | yes | default: Yes |
+| Filter: years (e.g. 2020,2021) | `YEAR` | Integer list | No | yes | — |
+| Filter: months (e.g. 6,7,8) | `MONTH` | Integer list | No | yes | — |
+| Filter: start (YYYY-MM-DD) | `START` | Text | No | yes | — |
+| Filter: end (YYYY-MM-DD) | `END` | Text | No | yes | — |
+| Random seed | `SEED` | Integer | Yes | yes | default: 42 |
+| Kriging neighbours | `N_NEIGHBORS` | Integer | Yes | yes | default: 16; min 3 |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+| Filter: days of month (e.g. 1,15) | `DAY` | Integer list | No | yes | — |
+| Filter: hours (e.g. 12,13,14) | `HOUR` | Integer list | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Table (CSV) | `TABLE` | CSV | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
 
 **Example — Validate kriging against Berlin stations**
 
@@ -1144,11 +1943,51 @@ Estimates how accurately kriging, RBF or IDW interpolation predicts station valu
 
 #### Evaluate ML interpolation
 
-`lcz_interp_eval_plus()` · Group: 8 - Interpolation and geostatistics · `Table (CSV)` — table, CSV.
+`lcz_interp_eval_plus()` · Group: 8 - Interpolation and geostatistics
 
 Cross-validates the machine-learning interpolation (Random Forest or OLS with UCP) and reports per-station accuracy.
 
 **When to use it.** Use this to check whether the extra predictors in Interpolate with machine learning + UCP actually improve predictions. Keep Leave One-out cross-validation ticked, or untick it for a hold-out split.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Station observations (points or table) | `STATIONS` | Station layer or table | Yes | no | — |
+| Date/time field | `STATIONS_DATE` | Field | Yes | no | — |
+| Variable (field) | `STATIONS_VALUE` | Field | Yes | no | — |
+| Station id field | `STATIONS_STATION` | Field | Yes | no | — |
+| Latitude field (if not point geometry) | `STATIONS_LAT` | Field | No | yes | — |
+| Longitude field (if not point geometry) | `STATIONS_LON` | Field | No | yes | — |
+| Model | `ML_MODEL` | Choice | Yes | no | default: rf; options (2): rf, ols |
+| Leave-one-out cross-validation | `LOOCV` → `LOOCV` | Yes/No | Yes | no | default: Yes |
+| Spatial resolution (m) | `SP_RES` | Number | Yes | no | default: 100.0 |
+| Temporal resolution | `TP_RES` | Choice | Yes | no | default: hour; options (2): hour, day |
+| Trees (rf) | `N_ESTIMATORS` | Integer | Yes | yes | default: 200 |
+| Filter: years (e.g. 2020,2021) | `YEAR` | Integer list | No | yes | — |
+| Filter: months (e.g. 6,7,8) | `MONTH` | Integer list | No | yes | — |
+| Filter: start (YYYY-MM-DD) | `START` | Text | No | yes | — |
+| Filter: end (YYYY-MM-DD) | `END` | Text | No | yes | — |
+| Train ratio (hold-out) | `SPLIT_RATIO` | Number | Yes | yes | default: 0.8; min 0.1; max 0.95 |
+| Split by | `BY` | Choice | No | yes | options (11): (none), year, season, seasonyear, month, monthyear, weekday, weekend, site, dst, daylight |
+| UCP variables (comma separated, e.g. lf, lp, hgt, tree; empty = all) | `UCP_VARIABLES` | Text list | No | yes | — |
+| GHSL | `PROCESS_GHSL` | Yes/No | Yes | yes | default: Yes |
+| WUMPOD | `PROCESS_WUMPOD` | Yes/No | Yes | yes | default: Yes |
+| Vegetation | `PROCESS_VEGETATION` | Yes/No | Yes | yes | default: Yes |
+| Random seed | `SEED` | Integer | Yes | yes | default: 42 |
+| Directional parameters | `PROCESS_DIRECTIONAL` | Yes/No | Yes | yes | default: No |
+| Parallel jobs (-1 = all cores) | `N_JOBS` | Integer | Yes | yes | default: -1; min -1 |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+| Filter: days of month (e.g. 1,15) | `DAY` | Integer list | No | yes | — |
+| Filter: hours (e.g. 12,13,14) | `HOUR` | Integer list | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Table (CSV) | `TABLE` | CSV | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
 
 **Example — Validate Random Forest interpolation for Berlin**
 
@@ -1177,11 +2016,47 @@ Cross-validates the machine-learning interpolation (Random Forest or OLS with UC
 
 #### Variogram
 
-`lcz_variogram()` · Group: 8 - Interpolation and geostatistics · `Table (CSV)` — table, CSV; `Figure (PNG)` — figure, PNG.
+`lcz_variogram()` · Group: 8 - Interpolation and geostatistics
 
 Computes an empirical semivariogram of station data and fits a theoretical model that describes how similarity decays with distance.
 
 **When to use it.** Use this before kriging to understand spatial correlation and choose a variogram model. It uses station coordinates, so a spatial resolution value is not needed for the calculation. Choose Sph, Exp, Gau or Ste.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Station observations (points or table) | `STATIONS` | Station layer or table | Yes | no | — |
+| Date/time field | `STATIONS_DATE` | Field | Yes | no | — |
+| Variable (field) | `STATIONS_VALUE` | Field | Yes | no | — |
+| Station id field | `STATIONS_STATION` | Field | Yes | no | — |
+| Latitude field (if not point geometry) | `STATIONS_LAT` | Field | No | yes | — |
+| Longitude field (if not point geometry) | `STATIONS_LON` | Field | No | yes | — |
+| Spatial resolution (m) | `SP_RES` | Number | Yes | yes | default: 100.0 |
+| Model | `MODEL` | Choice | Yes | no | default: Sph; options (3): Sph, Exp, Gau |
+| Lags | `N_LAGS` | Integer | Yes | no | default: 20 |
+| Max distance (m, 0 = auto) | `MAX_DIST` | Number | Yes | yes | default: 0.0; 0 = automatic |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Filter: years (e.g. 2020,2021) | `YEAR` | Integer list | No | yes | — |
+| Filter: months (e.g. 6,7,8) | `MONTH` | Integer list | No | yes | — |
+| Filter: start (YYYY-MM-DD) | `START` | Text | No | yes | — |
+| Filter: end (YYYY-MM-DD) | `END` | Text | No | yes | — |
+| Units of the variable (axis labels) | `UNITS` | Text | No | yes | — |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+| Filter: days of month (e.g. 1,15) | `DAY` | Integer list | No | yes | — |
+| Filter: hours (e.g. 12,13,14) | `HOUR` | Integer list | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Table (CSV) | `TABLE` | CSV | — |
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Explore spatial correlation of Berlin temperature**
 
@@ -1207,11 +2082,40 @@ Computes an empirical semivariogram of station data and fits a theoretical model
 
 #### Plot interpolated map
 
-`lcz_plot_interp()` · Group: 8 - Interpolation and geostatistics · `Figure (PNG)` — figure, PNG.
+`lcz_plot_interp()` · Group: 8 - Interpolation and geostatistics
 
 Creates a cartographic figure of an interpolated raster, with units, a colour palette, legend, scale bar and north arrow.
 
 **When to use it.** Use this after Interpolate air temperature or Interpolate with machine learning + UCP to turn the GeoTIFF into a clean map for a report. Choose a colour-vision-deficiency-safe palette that matches the variable.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| Interpolated raster | `INTERP` → `x` | Raster | Yes | no | — |
+| Palette (muted = diverging; high = viridis; viridi = cividis; deep = blues) | `PALETTE` | Choice | Yes | no | default: muted; options (4): muted, high, viridi, deep |
+| Units | `UNITS` | Text | No | no | — |
+| Facet bands | `FACET` | Yes/No | Yes | yes | default: No |
+| Title | `TITLE` | Text | No | yes | — |
+| Caption | `CAPTION` | Text | No | yes | — |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Palette direction | `DIRECTION` | Choice | Yes | yes | default: normal; options (2): normal, reversed |
+| Colour scale centred on zero | `SYMMETRIC` | Choice | Yes | yes | default: auto; options (3): auto, yes, no |
+| Colour limits as percentiles (e.g. 2 and 98) - lower | `PERCENTILE_CLIP_MIN` → `percentile_clip` | Number pair | Both or neither | yes | — |
+| Colour limits as percentiles (e.g. 2 and 98) - upper | `PERCENTILE_CLIP_MAX` → `percentile_clip` | Number pair | Both or neither | yes | — |
+| Scale bar | `ADD_SCALEBAR` | Yes/No | Yes | yes | default: Yes |
+| North arrow | `ADD_NORTH_ARROW` | Yes/No | Yes | yes | default: Yes |
+| Parallel workers (0 = automatic) | `MAX_WORKERS` | Integer | Yes | yes | default: 0; min 0; 0 = automatic |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Map interpolated air temperature**
 
@@ -1234,17 +2138,51 @@ Creates a cartographic figure of an interpolated raster, with units, a colour pa
 
 ---
 
-### 9 - Climate metrics and comfort (4 tools)
+### 9 - Climate metrics, comfort and drought indices (6 tools)
 
 <a id="lcz_dtr"></a>
 
 #### Diurnal temperature range
 
-`lcz_dtr()` · Group: 9 - Climate metrics and comfort · `Table (CSV)` — table, CSV; `Figure (PNG)` — figure, PNG.
+`lcz_dtr()` · Group: 9 - Climate metrics, comfort and drought indices
 
 Computes the Diurnal Temperature Range (DTR = daily maximum minus daily minimum) at each station and compares it across LCZ classes.
 
 **When to use it.** Use this with sub-daily air temperature (for example hourly) so that each day has a maximum and a minimum. With fewer observations per day, DTR may be underestimated. Leave Split by empty for one distribution, or use season or month.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Station observations (points or table) | `STATIONS` | Station layer or table | Yes | no | — |
+| Date/time field | `STATIONS_DATE` | Field | Yes | no | — |
+| Variable (field) | `STATIONS_VALUE` | Field | Yes | no | — |
+| Station id field | `STATIONS_STATION` | Field | Yes | no | — |
+| Latitude field (if not point geometry) | `STATIONS_LAT` | Field | No | yes | — |
+| Longitude field (if not point geometry) | `STATIONS_LON` | Field | No | yes | — |
+| Temporal resolution | `TP_RES` | Choice | Yes | no | default: day; options (4): day, week, month, year |
+| Split by | `BY` | Choice | No | no | options (11): (none), year, season, seasonyear, month, monthyear, weekday, weekend, site, dst, daylight |
+| Use colour-blind palette | `INCLUSIVE` | Yes/No | Yes | yes | default: No |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Filter: years (e.g. 2020,2021) | `YEAR` | Integer list | No | yes | — |
+| Filter: months (e.g. 6,7,8) | `MONTH` | Integer list | No | yes | — |
+| Filter: start (YYYY-MM-DD) | `START` | Text | No | yes | — |
+| Filter: end (YYYY-MM-DD) | `END` | Text | No | yes | — |
+| Spatial resolution (m) | `SP_RES` | Number | Yes | yes | default: 100.0; min 1 |
+| Filter: days of month (e.g. 1,15) | `DAY` | Integer list | No | yes | — |
+| Filter: hours (e.g. 12,13,14) | `HOUR` | Integer list | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Table (CSV) | `TABLE` | CSV | — |
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Daily DTR by LCZ in Berlin**
 
@@ -1271,11 +2209,47 @@ Computes the Diurnal Temperature Range (DTR = daily maximum minus daily minimum)
 
 #### Degree hours (heating / cooling)
 
-`lcz_degree_hours()` · Group: 9 - Climate metrics and comfort · `Table (CSV)` — table, CSV; `Totals (CSV)` — table, CSV (optional); `Figure (PNG)` — figure, PNG.
+`lcz_degree_hours()` · Group: 9 - Climate metrics, comfort and drought indices
 
 Accumulates cooling or heating degree-hours per station and LCZ class relative to a comfort base temperature (default 18 °C).
 
 **When to use it.** Use this to measure heat exposure (cooling) or cold exposure (heating) in different LCZ classes. The calculation assumes hourly observations; with a different interval each row counts as one step, so check the sample count column. Set Base temperature and Type (cooling or heating).
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map (GeoTIFF, classes 1–17; 0 = no data) | `LCZ_MAP` → `x` | Raster | Yes | no | — |
+| Station observations (points or table) | `STATIONS` | Station layer or table | Yes | no | — |
+| Date/time field | `STATIONS_DATE` | Field | Yes | no | — |
+| Variable (field) | `STATIONS_VALUE` | Field | Yes | no | — |
+| Station id field | `STATIONS_STATION` | Field | Yes | no | — |
+| Latitude field (if not point geometry) | `STATIONS_LAT` | Field | No | yes | — |
+| Longitude field (if not point geometry) | `STATIONS_LON` | Field | No | yes | — |
+| Base temperature (C) | `BASE_TEMP` | Number | Yes | no | default: 18.0 |
+| Type | `DEGREE_TYPE` | Choice | Yes | no | default: cooling; options (2): cooling, heating |
+| Split by | `BY` | Choice | No | no | options (11): (none), year, season, seasonyear, month, monthyear, weekday, weekend, site, dst, daylight |
+| Use colour-blind palette | `INCLUSIVE` | Yes/No | Yes | yes | default: No |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+| Filter: years (e.g. 2020,2021) | `YEAR` | Integer list | No | yes | — |
+| Filter: months (e.g. 6,7,8) | `MONTH` | Integer list | No | yes | — |
+| Filter: start (YYYY-MM-DD) | `START` | Text | No | yes | — |
+| Filter: end (YYYY-MM-DD) | `END` | Text | No | yes | — |
+| Spatial resolution (m) | `SP_RES` | Number | Yes | yes | default: 100.0; min 1 |
+| Filter: days of month (e.g. 1,15) | `DAY` | Integer list | No | yes | — |
+| Filter: hours (e.g. 12,13,14) | `HOUR` | Integer list | No | yes | — |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Table (CSV) | `TABLE` | CSV | — |
+| Totals (CSV) | `TOTAL` | CSV | optional |
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Cooling degree-hours by LCZ in Berlin**
 
@@ -1302,11 +2276,38 @@ Accumulates cooling or heating degree-hours per station and LCZ class relative t
 
 #### Thermal comfort (UTCI)
 
-`lcz_utci()` · Group: 9 - Climate metrics and comfort · `UTCI raster (needs a raster input)` — raster, GeoTIFF (optional); `Figure (PNG)` — figure, PNG.
+`lcz_utci()` · Group: 9 - Climate metrics, comfort and drought indices
 
 Calculates the Universal Thermal Climate Index (UTCI) from air temperature, wind speed, relative humidity and mean radiant temperature.
 
 **When to use it.** Use this to compare outdoor thermal comfort between LCZ classes. Each required input can be a raster or a constant value. Wind speed is at 10 m in m/s and relative humidity in %. If Mean radiant temperature is left empty, it is estimated from the LCZ sky view factor when an LCZ map is supplied, otherwise it is assumed equal to air temperature. This is a simplified screening approximation, not a certified UTCI assessment.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| Air temperature (C) - raster | `AIR_TEMP` | Raster | One of the two | no | — |
+| Air temperature (C) - constant value | `AIR_TEMP_VALUE` → `air_temp` | Number | One of the two | no | — |
+| Wind speed (m/s) - raster | `WIND_SPEED` | Raster | One of the two | no | — |
+| Wind speed (m/s) - constant value | `WIND_SPEED_VALUE` → `wind_speed` | Number | One of the two | no | — |
+| Relative humidity (%) - raster | `RELATIVE_HUMIDITY` | Raster | One of the two | no | — |
+| Relative humidity (%) - constant value | `RELATIVE_HUMIDITY_VALUE` → `relative_humidity` | Number | One of the two | no | — |
+| Mean radiant temperature (C, optional) - raster | `MEAN_RADIANT_TEMP` | Raster | One of the two | no | — |
+| Mean radiant temperature (C, optional) - constant value | `MEAN_RADIANT_TEMP_VALUE` → `mean_radiant_temp` | Number | One of the two | no | — |
+| LCZ map (optional) | `LCZ_MAP` → `lc_z` | Raster | No | no | — |
+| Output | `OUTPUT_TYPE` → `output` | Choice | Yes | no | default: index; options (2): category, index |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| UTCI raster (needs a raster input) | `OUTPUT` | GeoTIFF | optional |
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Thermal comfort map for a summer afternoon**
 
@@ -1334,11 +2335,30 @@ Calculates the Universal Thermal Climate Index (UTCI) from air temperature, wind
 
 #### Anthropogenic heat flux
 
-`lcz_anthropogenic_heat()` · Group: 9 - Climate metrics and comfort · `Heat flux raster` — raster, GeoTIFF; `Figure (PNG)` — figure, PNG.
+`lcz_anthropogenic_heat()` · Group: 9 - Climate metrics, comfort and drought indices
 
 Estimates anthropogenic heat flux (QF, W/m²) per pixel from LCZ classes, using class-based literature values or an energy-balance estimate.
 
 **When to use it.** Use this to map human heat emissions from an LCZ map without energy-consumption data. The simple method uses literature-derived ranges per LCZ class (their midpoints). The detailed method combines LCZ morphology — building surface fraction (BSF), impervious surface fraction (ISF) and height of roughness elements (HRE) — in an energy-balance estimate.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| LCZ map | `LCZ_MAP` → `lcz_classes` | Raster | Yes | no | — |
+| Method | `METHOD` | Choice | Yes | no | default: simple; options (2): simple, detailed |
+| Figure style | `STYLE` | Choice | Yes | yes | default: default; options (4): default, nature, science, generic_bw |
+| Print resolution (DPI) | `DPI` | Integer | Yes | yes | default: 300; min 72; max 1200 |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| Heat flux raster | `OUTPUT` | GeoTIFF | — |
+| Figure (PNG) | `FIGURE` | PNG | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
+
+**Figure quality.** In the advanced parameters, **Figure style** (`nature` or `science`) sets journal-style physical size and typography, while **Print resolution (DPI)** sets the PNG output resolution (default 300 DPI; range 72 to 1200; use 600 for high-detail line art or print).
 
 **Example — Estimate anthropogenic heat for Berlin**
 
@@ -1363,17 +2383,35 @@ Estimates anthropogenic heat flux (QF, W/m²) per pixel from LCZ classes, using 
 
 ---
 
-### 10 - Drought indices (2 tools)
-
 <a id="lcz_climate_compute_spi"></a>
 
 #### SPI (Standardised Precipitation Index)
 
-`lcz_climate_compute_spi()` · Group: 10 - Drought indices · `SPI table (CSV)` — table, CSV.
+`lcz_climate_compute_spi()` · Group: 9 - Climate metrics, comfort and drought indices
 
 Computes the Standardised Precipitation Index (SPI) at one or more accumulation scales from a monthly rainfall table.
 
 **When to use it.** Use this after you have a monthly rainfall table with a date column, a rainfall column and, ideally, a location/group column (for example one code per city or station). Common scales are 1, 3, 6 and 12 months. Set a reference period if your record is long enough; WMO recommends at least 30 years for a stable fit.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| Monthly observations table | `INPUT_TABLE` → `df` | Table or layer | Yes | no | — |
+| Date field | `INPUT_TABLE_DATE` | Field | Yes | no | — |
+| Group/location field (optional) | `INPUT_TABLE_GROUP` | Field | No | no | — |
+| Rainfall field (mm) | `RAIN_FIELD` → `var` | Field | Yes | no | — |
+| Scales (months) | `SCALES` | Integer list | Yes | no | default: 1,3,6,12 |
+| Reference start (YYYY-MM-DD) | `REF_START` | Text | No | yes | — |
+| Reference end (YYYY-MM-DD) | `REF_END` | Text | No | yes | — |
+| Minimum observations | `MIN_N` | Integer | Yes | yes | default: 24 |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| SPI table (CSV) | `TABLE` | CSV | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
 
 **Example — Compute SPI for a monthly rainfall record**
 
@@ -1400,11 +2438,34 @@ Computes the Standardised Precipitation Index (SPI) at one or more accumulation 
 
 #### SPEI (Standardised Precipitation-Evapotranspiration Index)
 
-`lcz_climate_compute_spei()` · Group: 10 - Drought indices · `SPEI table (CSV)` — table, CSV.
+`lcz_climate_compute_spei()` · Group: 9 - Climate metrics, comfort and drought indices
 
 Computes the Standardised Precipitation–Evapotranspiration Index (SPEI) from monthly rainfall and potential evapotranspiration (PET).
 
 **When to use it.** Use SPEI instead of SPI when temperature and water demand matter. With PET method column, provide a monthly PET column in mm. With Thornthwaite, provide a monthly mean temperature column in °C and LCZ4py derives PET. A location/group column is recommended when the table has several places.
+
+**Input parameters.**
+
+| Parameter | Key | Type | Required | Advanced | Default / choices |
+|---|---|---|---|---|---|
+| Monthly observations table | `INPUT_TABLE` → `df` | Table or layer | Yes | no | — |
+| Date field | `INPUT_TABLE_DATE` | Field | Yes | no | — |
+| Group/location field (optional) | `INPUT_TABLE_GROUP` | Field | No | no | — |
+| Rainfall field (mm) | `RAIN_FIELD` → `rain_var` | Field | Yes | no | — |
+| PET method | `PET_METHOD` | Choice | Yes | no | default: column; options (2): column, thornthwaite |
+| PET field (mm) | `PET_FIELD` → `pet_var` | Field | No | no | — |
+| Temperature field (C) | `TEMP_FIELD` → `temp_var` | Field | No | no | — |
+| Scales (months) | `SCALES` | Integer list | Yes | no | default: 1,3,6,12 |
+| Reference start (YYYY-MM-DD) | `REF_START` | Text | No | yes | — |
+| Reference end (YYYY-MM-DD) | `REF_END` | Text | No | yes | — |
+| Minimum observations | `MIN_N` | Integer | Yes | yes | default: 24; min 2 |
+
+**Generated outputs.**
+
+| Output | Key | Format | Notes |
+|---|---|---|---|
+| SPEI table (CSV) | `TABLE` | CSV | — |
+| Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
 
 **Example — Compute SPEI from rainfall and temperature**
 

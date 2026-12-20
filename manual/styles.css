@@ -218,6 +218,19 @@ ol.steps > li::before { counter-increment: step; content: counter(step); positio
 .tool-block p { margin: 0; font-size: 14.5px; max-width: 70ch; }
 .tool-block ol { margin: 0; padding-left: 1.25em; font-size: 14.5px; }
 .tool-block ol li { margin-bottom: 5px; }
+.tool-params, .tool-outputs { margin: 0 0 16px; }
+.tool .param-wrap { margin: 4px 0 0; border-color: var(--line-soft); border-radius: 10px; }
+.param-table { font-size: 12.8px; line-height: 1.45; }
+.param-table thead th { font-size: 9.5px; padding: 7px 10px; background: #fafafa; white-space: normal; }
+.param-table tbody td { padding: 8px 10px; }
+.param-table td:first-child { width: 31%; min-width: 190px; }
+.param-table td:nth-child(2), .param-table td:nth-child(3) { color: var(--muted); }
+.param-table td:nth-child(2) { white-space: nowrap; width: 15%; }
+.param-table td:nth-child(3) { white-space: nowrap; width: 13%; }
+.param-table code { background: transparent; border: 0; padding: 0; font-size: 11px; color: var(--muted); }
+.param-table td:first-child strong { font-weight: 600; }
+.kw-map { display: inline-block; font-family: var(--mono); font-size: 10.5px; color: var(--faint); white-space: nowrap; }
+.tag { display: inline-block; font-size: 8.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 5px; vertical-align: 1px; white-space: nowrap; }
 .tool-watch { background: var(--warn-bg); border: 1px solid #f5dcc4; border-left: 3px solid var(--warn-line); border-radius: 9px; padding: 10px 13px; font-size: 13.5px; color: #5b320c; margin: 0 0 14px; }
 .tool-watch b { color: var(--warn); font-weight: 700; }
 .tool-foot { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 13px; }
@@ -352,11 +365,23 @@ ol.steps > li::before { counter-increment: step; content: counter(step); positio
   .track-eyebrow { display: block; font-size: 8pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #790d1c; margin-bottom: 3pt; }
   .ref-group { break-before: auto; page-break-before: auto; margin: 18pt 0 10pt; padding-top: 6pt; }
   .ref-group h3 { font-size: 17pt; }
-  .tool { padding: 11pt 13pt 10pt; margin-bottom: 9pt; border-radius: 10px; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
+  .tool { padding: 11pt 13pt 10pt; margin-bottom: 9pt; border-radius: 10px; box-shadow: none !important; break-inside: auto; page-break-inside: auto; }
+  .tool-top { break-after: avoid; page-break-after: avoid; }
   .tool-top h4 { font-size: 12.5pt; }
   .tool-summary { font-size: 9.6pt; margin: 5pt 0 8pt; }
   .tool-block { margin-bottom: 7pt; }
   .tool-block p, .tool-block ol { font-size: 9pt; }
+  .tool .param-wrap { margin-top: 3pt; border-radius: 6px; break-inside: auto; page-break-inside: auto; }
+  .param-table { font-size: 7.8pt; line-height: 1.38; }
+  .param-table thead th { font-size: 6.6pt; padding: 4pt 5pt; white-space: normal; letter-spacing: .04em; }
+  .param-table tbody td { padding: 4pt 5pt; }
+  .param-table td:first-child { width: 29%; min-width: 0; }
+  .param-table td:nth-child(2) { width: 15%; }
+  .param-table td:nth-child(3) { width: 12%; }
+  .param-table code { font-size: 6.8pt; }
+  .kw-map { font-size: 6.5pt; }
+  .tag { font-size: 5.4pt; padding: 0 3pt; }
+  .tool-params, .tool-outputs { margin-bottom: 8pt; }
   .tool-watch { font-size: 8.5pt; padding: 6pt 8pt; margin-bottom: 7pt; }
   .tool-foot { font-size: 8pt; padding-top: 6pt; }
   .tool-links { font-size: 7.8pt; gap: 3pt 9pt; }

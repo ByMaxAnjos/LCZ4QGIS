@@ -182,16 +182,30 @@ def write_vector(value, dest):
     value.to_file(dest, driver="GPKG")
 
 
-def write_figure(value, dest):
+def figure_dpi(value):
+    """Validated static-figure export resolution (publication floor: 300 DPI by default)."""
+    if value in (None, ""):
+        return 300
+    try:
+        dpi = int(value)
+    except (TypeError, ValueError):
+        raise ValueError("Print resolution (DPI) must be an integer between 72 and 1200.")
+    if not 72 <= dpi <= 1200:
+        raise ValueError("Print resolution (DPI) must be between 72 and 1200.")
+    return dpi
+
+
+def write_figure(value, dest, dpi=None):
+    dpi = figure_dpi(dpi)
     if isinstance(value, (list, tuple)):  # e.g. one figure per parameter
         root, ext = os.path.splitext(dest)
         first = None
         for i, fig in enumerate(value):
-            p = write_figure(fig, dest if i == 0 else f"{root}_{i + 1}{ext}")
+            p = write_figure(fig, dest if i == 0 else f"{root}_{i + 1}{ext}", dpi=dpi)
             first = first or p
         return first
     if hasattr(value, "savefig"):
-        value.savefig(dest, dpi=200, bbox_inches="tight")
+        value.savefig(dest, dpi=dpi, bbox_inches="tight")
         return dest
     if hasattr(value, "write_image"):        # plotly
         try:
@@ -256,6 +270,8 @@ def main():
     for k, v in list(kwargs.items()):
         if isinstance(v, str) and v.startswith("~"):
             kwargs[k] = os.path.expanduser(v)
+        elif k in ("bbox", "percentile_clip") and isinstance(v, list):
+            kwargs[k] = tuple(v)
         elif k in ("ref_start", "ref_end") and v:
             import pandas as pd
             kwargs[k] = pd.Timestamp(v)
@@ -299,7 +315,7 @@ def main():
             elif kind == "vector":
                 write_vector(value, dest)
             elif kind == "figure":
-                dest = write_figure(value, dest)
+                dest = write_figure(value, dest, kwargs.get("dpi"))
             if ok:
                 produced[key] = dest
         except Exception as e:  # one bad optional output must not lose the others

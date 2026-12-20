@@ -40,10 +40,10 @@ REF = {
         "result": "GeoTIFF recortado com classes de 1 a 17. Áreas fora do CONUS são rejeitadas com uma mensagem que indica o mapa global.",
     },
     "lcz_get_map_generator": {
-        "summary": "Baixa um mapa LCZ produzido no WUDAPT LCZ Generator a partir do ID da factsheet.",
-        "when": "Use quando você já enviou áreas de treinamento ao LCZ Generator e quer o mapa resultante no QGIS. O ID é o código longo que aparece no endereço da factsheet.",
+        "summary": "Baixa um mapa LCZ produzido no WUDAPT LCZ Generator a partir do ID da factsheet, ou o mapa de exemplo embutido no LCZ4py quando o ID fica vazio.",
+        "when": "Use quando você já enviou áreas de treinamento ao LCZ Generator e quer o mapa resultante no QGIS. O ID é o código longo que aparece no endereço da factsheet. Deixe **LCZ Generator id** vazio para baixar o mapa de exemplo do LCZ4py como teste rápido.",
         "steps": [
-            "Abra seu mapa em `lcz-generator.rub.de/factsheets/` e copie o ID do endereço.",
+            "Abra seu mapa em `lcz-generator.rub.de/factsheets/` e copie o ID do endereço, ou deixe o campo vazio para usar o exemplo embutido.",
             "Cole o ID em **LCZ Generator id**. Em **Band**, mantenha `lczFilter` para o mapa filtrado ou use `lcz` para a classificação bruta.",
             "Defina o destino em **LCZ map** e clique em **Run**.",
         ],
@@ -51,7 +51,7 @@ REF = {
     },
     "lcz_get_meta_tree": {
         "summary": "Baixa o mapa global de altura do dossel arbóreo Meta/WRI (CHM v2) recortado para a sua cidade ou polígono.",
-        "when": "Use quando precisar de altura da vegetação como covariável ambiental, por exemplo para comparar cobertura arbórea entre classes LCZ. Não é um mapa LCZ. A resolução padrão de 10 m equilibra detalhe e tamanho de arquivo.",
+        "when": "Use quando precisar de altura da vegetação como covariável ambiental, por exemplo para comparar cobertura arbórea entre classes LCZ. Não é um mapa LCZ. A resolução padrão de 10 m equilibra detalhe e tamanho de arquivo; use 0 para manter a resolução nativa de cerca de 1,2 m, que gera arquivos muito grandes. O resultado fica em EPSG:3857 (Web Mercator) e é armazenado em cache.",
         "steps": [
             "Em **City**, digite `Juiz de Fora` e deixe a área de interesse vazia.",
             "Mantenha **Resolution (m)** em `10`, ou aumente para `20` se quiser um arquivo menor.",
@@ -78,31 +78,31 @@ REF = {
         "steps": [
             "Conecte o mapa LCZ de Berlim em **LCZ map**.",
             "Mantenha **Data type** em `auto`, **Scale bar** e **North arrow** ligados. Marque **Use colour-blind palette** se a figura for impressa ou lida por pessoas com deficiência de visão de cores.",
-            "Abra **Title** e escreva `Local Climate Zones of Berlin`; escolha `nature` em **Figure style**.",
+            "Abra **Title** e escreva `Local Climate Zones of Berlin`; nos parâmetros avançados, escolha `nature` em **Figure style** e `600` em **Print resolution (DPI)** para impressão (o padrão é 300 DPI).",
             "Defina o destino em **Figure (PNG)** e clique em **Run**.",
         ],
-        "result": "Figura em alta resolução com legenda LCZ, título e elementos cartográficos. Barra de escala e seta de norte dependem de um CRS projetado; camadas geográficas (latitude/longitude) omitem a barra automaticamente. Pilhas float mostram uma barra de cores contínua no lugar da legenda de classes.",
+        "result": "Figura em alta resolução com legenda LCZ, título e elementos cartográficos. O PNG sai com a resolução escolhida (300 DPI por padrão, até 1200 DPI) e com o tamanho físico do estilo selecionado. Barra de escala e seta de norte dependem de um CRS projetado; camadas geográficas (latitude/longitude) omitem a barra automaticamente. Pilhas float mostram uma barra de cores contínua no lugar da legenda de classes.",
     },
     "lcz_cal_area": {
-        "summary": "Calcula a área e a participação percentual de cada classe LCZ e desenha um gráfico de barras, pizza ou rosca.",
-        "when": "Use para descrever quanto de uma cidade ou bairro pertence a cada classe LCZ. Precisa apenas do mapa LCZ, sem dados de estações.",
+        "summary": "Calcula a área e a participação percentual de cada classe LCZ e desenha um gráfico de barras, pizza, rosca, sunburst ou treemap.",
+        "when": "Use para descrever quanto de uma cidade ou bairro pertence a cada classe LCZ. Precisa apenas do mapa LCZ, sem dados de estações. Barras comparam classes com mais precisão; pizza e rosca mostram proporções rapidamente; sunburst e treemap destacam hierarquia e área relativa.",
         "steps": [
             "Conecte o mapa LCZ em **LCZ map**.",
-            "Escolha **Chart type** como `bar` (ou `pie` / `donut`) e marque **Use colour-blind palette** se necessário.",
+            "Escolha **Chart type** como `bar` (ou `pie`, `donut`, `sunburst`, `treemap`) e marque **Use colour-blind palette** se necessário.",
             "Defina os destinos de **Table (CSV)** e **Figure (PNG)** e clique em **Run**.",
         ],
         "result": "Tabela CSV com área (km²) e participação (%) de cada classe presente, além de um gráfico nas cores LCZ. Em rasters geográficos, a área de cada célula é calculada pela latitude da linha; em rasters projetados, pelo tamanho do pixel na unidade do CRS.",
     },
     "lcz_plot_parameters": {
-        "summary": "Mapeia parâmetros da pilha criada por **Get LCZ parameters** ou gera gráficos comparativos para uma pilha de índices espectrais.",
-        "when": "Use depois de **Get LCZ parameters** para visualizar um parâmetro, um subconjunto ou todos. O tipo `map` é o fluxo recomendado no plugin. Os tipos `scatter`, `radar` e `correlation` do LCZ4py exigem argumentos extras (mapa LCZ e, na dispersão, os dois índices) que não estão expostos nesta versão do QGIS; para esses gráficos, use o LCZ4py diretamente em Python ou fique com `map` e com os gráficos de caixa e barras de **Statistics of spectral indices per LCZ**.",
+        "summary": "Mapeia parâmetros da pilha criada por **Get LCZ parameters** ou gera gráficos comparativos de parâmetros e índices espectrais.",
+        "when": "Use depois de **Get LCZ parameters** para visualizar um parâmetro, um subconjunto ou todos. `map` é o gráfico padrão. Para `scatter`, `radar` e `correlation`, conecte o mapa LCZ em **LCZ map (needed for scatter, radar and correlation)**; para `scatter`, informe também os nomes em **Scatter: X parameter/index name** e **Scatter: Y parameter name** (por exemplo `svf_mean` e `BSF_mean`). O diálogo valida essas entradas antes de executar. Em `radar`, os parâmetros são normalizados por padrão e podem ser restritos a algumas classes LCZ nos parâmetros avançados.",
         "steps": [
             "Conecte o GeoTIFF gerado por **Get LCZ parameters** em **Parameters stack**.",
             "Em **Parameters**, selecione `svf_mean`; deixe vazio e marque **Plot all parameters** para mapear todas as bandas.",
-            "Mantenha **Chart type** em `map` e **Facet panels into one figure** ligado; escolha **Figure style** e o destino.",
-            "Clique em **Run**.",
+            "Para mapas, mantenha **Chart type** em `map` e **Facet panels into one figure** ligado. Para comparar dois parâmetros, escolha `scatter`, conecte o mapa LCZ e preencha os nomes X e Y.",
+            "Escolha **Figure style**, a resolução em DPI e o destino; clique em **Run**.",
         ],
-        "result": "Uma figura por parâmetro selecionado (arquivos extras recebem sufixos `_2`, `_3` etc. ao lado do destino escolhido), ou uma única figura facetada quando **Facet panels** está marcado. O renderizador padrão é o Matplotlib estático, sem necessidade de navegador.",
+        "result": "Para `map`, gera uma figura por parâmetro selecionado (arquivos extras com sufixos `_2`, `_3` etc.) ou uma figura facetada. Para `scatter`, `radar` e `correlation`, gera uma figura comparativa única. O renderizador padrão é o Matplotlib estático, sem necessidade de navegador.",
     },
     "plot_lcz_relationship": {
         "summary": "Compara um raster contínuo, como LST, chuva ou altura de dossel, entre classes LCZ com gráficos de caixa, violino, dispersão ou mapa de calor.",
@@ -176,24 +176,24 @@ REF = {
     },
     "lcz_get_indices": {
         "summary": "Calcula índices espectrais como NDVI, NDBI e NDWI a partir de uma pilha do Planetary Computer, mantendo a grade LCZ.",
-        "when": "Use depois de **Get Planetary Computer imagery**. Cada índice precisa de bandas específicas: NDVI usa vermelho e infravermelho próximo (`B04` e `B08` no Sentinel-2); NDBI e MNDWI também usam infravermelho de ondas curtas (`B11`). Confira se a pilha contém essas bandas.",
+        "when": "Use depois de **Get Planetary Computer imagery**. São 56 índices disponíveis, cada um com exigências próprias de bandas: NDVI usa vermelho e infravermelho próximo (`B04` e `B08` no Sentinel-2); NDBI, MNDWI, NDMI, BSI e BUI também usam infravermelho de ondas curtas (`B11` ou `B12`); LST precisa de uma banda termal do Landsat. As bandas padrão do Sentinel-2 (vermelho, verde, azul e infravermelho próximo) permitem 28 índices.",
         "steps": [
             "Conecte a pilha Sentinel-2 em **Imagery stack**.",
-            "Em **Indices**, mantenha `NDVI`, `NDBI` e `NDWI`, ou acrescente `EVI` e outros conforme o objetivo.",
+            "Em **Indices**, deixe vazio para calcular todos os índices permitidos pelas bandas, ou selecione alguns, como `NDVI` e `NDWI`. Para NDBI, inclua `B11` na pilha de imagens.",
             "Defina o destino de **Indices stack** e clique em **Run**.",
         ],
         "result": "GeoTIFF multibanda com uma banda por índice solicitado, nomeada pelo índice. Pixels fora do limite LCZ ou ausentes na origem permanecem sem dado. Use a pilha em **Statistics of spectral indices per LCZ** ou em **Plot LCZ morphological parameters**.",
     },
     "lcz_cal_indices": {
-        "summary": "Resume cada índice espectral por classe LCZ e gera gráficos de caixa ou barras com tabela de estatísticas.",
-        "when": "Use depois de **Compute spectral indices**, com o mesmo mapa LCZ. Serve para verificar se, por exemplo, NDVI ou NDBI difere de forma consistente entre classes LCZ.",
+        "summary": "Resume cada índice espectral por classe LCZ e gera gráficos de caixa, barras, dispersão, radar, correlação ou tamanho de efeito com tabela de estatísticas.",
+        "when": "Use depois de **Compute spectral indices**, com o mesmo mapa LCZ. `box`, `bar`, `both` e `all` resumem as classes; `scatter` precisa de dois nomes de índice em **Scatter: X index** e **Scatter: Y index** (avançado) e, opcionalmente, um terceiro em **Scatter: third index controlling marker size**; `radar` compara perfis por classe; `correlation` mostra a matriz de Pearson; `effect_size` calcula o d de Cohen entre classes construídas (LCZ 1–10) e naturais (LCZ 11–17).",
         "steps": [
-            "Conecte o mapa LCZ e a pilha de índices em **Indices stack**.",
+            "Conecte o mapa LCZ e a pilha de índices em **LCZ map** e **Indices stack**.",
             "Deixe **Indices** vazio para usar todas as bandas, ou liste apenas `NDVI, NDBI`.",
-            "Escolha **Chart type** `box` (ou `bar` / `both`), **Figure style** e os destinos de **Table (CSV)** e **Figure (PNG)**.",
-            "Clique em **Run**.",
+            "Escolha **Chart type** `box` (ou `bar`, `both`, `effect_size`, `radar`, `correlation`, `all`). Para `scatter`, preencha os campos X e Y nos parâmetros avançados.",
+            "Escolha **Figure style** e os destinos de **Table (CSV)** e **Figure (PNG)**; clique em **Run**.",
         ],
-        "result": "Tabela CSV longa com uma linha por índice e classe LCZ (contagem, média, mediana, desvio padrão, mínimo, máximo, quartis e limites de confiança de 95%), além de gráficos de caixa ou barras. Caixas mostram a distribuição completa; barras mostram médias com intervalos de confiança.",
+        "result": "Tabela CSV longa com uma linha por índice e classe LCZ (contagem, média, mediana, desvio padrão, mínimo, máximo, quartis e limites de confiança de 95%) e o gráfico escolhido. Caixas mostram a distribuição completa; barras mostram médias com intervalos de confiança; tamanho de efeito ordena os índices pelo d de Cohen entre construído e natural; radar compara vários índices ao mesmo tempo.",
     },
 
     # ------------------------------------- 5. Clima e ambiente em grade

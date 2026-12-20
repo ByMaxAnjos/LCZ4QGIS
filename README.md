@@ -7,8 +7,12 @@ algorithms: Toolbox, batch mode, Model Designer, `qgis_process` and the Python c
 - **[Manual do LCZ4QGIS (HTML)](manual/index.html)** and **[PDF](manual/LCZ4QGIS-Manual.pdf)** (Portuguese, A4):
   installation, fundamentals, eight guided QGIS tracks, reference for all 41 tools, batch/Model Designer/CLI/Python recipes,
   troubleshooting, best practices, glossary and references. Built on the LCZ visual template; self-contained HTML with local CSS/JS/assets.
-- **[Function guide](docs/ALGORITHMS.md)** (English) — plain-language reference for all 41 tools; the same text appears in the
-  **Help** panel of every algorithm in the QGIS Processing Toolbox.
+- **[Function guide](docs/ALGORITHMS.md)** (English) — plain-language reference for all 41 tools, including every input
+  parameter (with key, type, default and choices) and every generated output; the same text appears in the **Help** panel
+  of every algorithm in the QGIS Processing Toolbox.
+- **Publication figures:** every figure-producing tool exposes advanced **Figure style** (`default`, `nature`, `science`, `generic_bw`)
+  and **Print resolution (DPI)** — default **300 DPI** (range 72–1200; use 600 for high-detail line art or print). The style sets
+  physical size and typography; the DPI controls the saved PNG resolution. The manual's reference and in-plugin Help explain both.
 - Regenerate after changing tools or help text:
   ```bash
   python3 tools/build_docs.py   # regenerate docs/ALGORITHMS.md from lcz4qgis/docs.py (also the in-plugin help source)

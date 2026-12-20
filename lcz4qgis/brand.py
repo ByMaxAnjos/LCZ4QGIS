@@ -10,6 +10,11 @@ import base64
 import html
 import os
 
+try:
+    from . import specdocs
+except ImportError:  # imported as a top-level module (docs builders, tests)
+    import specdocs
+
 # LCZ classes 1-10 (built) and A-G (natural), in classification order.
 LCZ_COLORS = (
     "#910613", "#D9081C", "#FF0A22", "#C54F1E", "#FF6628",
@@ -42,30 +47,95 @@ def _help_section(label):
             'letter-spacing:1.1px">%s</p>' % label)
 
 
+def _code(text):
+    return ('<code style="font-family:%s;font-size:11px;color:#3C463F;background:#F1ECE2">%s</code>'
+            % (_MONO, html.escape(text)))
+
+
+def _key_text(row):
+    key = row["key"]
+    kw = row.get("kw")
+    if kw and kw != key.lower():
+        return _code(key) + ' &rarr; ' + _code(kw)
+    return _code(key)
+
+
+def _parameters_html(spec):
+    """Every input widget generated from the spec, including advanced and composite ones."""
+    parts = [_help_section("PARAMETERS")]
+    for r in specdocs.param_rows(spec):
+        meta = [specdocs.type_label(r, "en"), specdocs.requirement_text(r, "en")]
+        if r.get("advanced"):
+            meta.append("advanced")
+        detail = specdocs.detail_text(r, "en")
+        detail_html = ('<br><span style="color:#6B756E;font-size:11px">%s</span>' % html.escape(detail)) \
+            if detail != "—" else ""
+        parts.append(
+            '<p style="margin:0 0 7px 0;font-size:12px;line-height:1.45;color:#3C463F">'
+            '<b style="color:#1C2420">%s</b> &nbsp;%s &middot; %s%s</p>'
+            % (html.escape(r["label"]), _key_text(r), html.escape(" · ".join(meta)), detail_html))
+    return "".join(parts)
+
+
+def _outputs_html(spec):
+    """Every file/side output produced by the spec, plus the implicit HTML report."""
+    rows = specdocs.output_rows(spec)
+    parts = [_help_section("GENERATED OUTPUTS")]
+    if not rows:
+        parts.append('<p style="margin:0;font-size:12px;line-height:1.5;color:#3C463F">'
+                     'No output files. The tool returns only a confirmation message.</p>')
+        return "".join(parts)
+    for r in rows:
+        notes = [r["format"]]
+        if r["optional"]:
+            notes.append("optional")
+        if r["implicit"]:
+            notes.append("optional HTML report with embedded figures and tables")
+        if r["colormap"]:
+            notes.append("LCZ colour table included")
+        if r["has_bands"]:
+            notes.append("band names written in the GeoTIFF")
+        parts.append(
+            '<p style="margin:0 0 6px 0;font-size:12px;line-height:1.45;color:#3C463F">'
+            '<b style="color:#1C2420">%s</b> &nbsp;%s &middot; %s</p>'
+            % (html.escape(r["label"]), _code(r["key"]), html.escape(" · ".join(notes))))
+    return "".join(parts)
+
+
 def help_html(title, group, description, func, doc=None, terms=None, links=None,
-              outputs=None, related=None):
+              related=None, spec=None):
     """Rich, didactic HTML help shown in the Processing algorithm dialog.
 
+    The function title is intentionally not repeated here: QGIS (and
+    ``qgis_process help``) already prints the algorithm name above this text.
     ``doc`` is an entry of docs.DOCS; ``terms`` is a list of (term, definition)
-    pairs and ``links`` a list of (label, url) pairs, already resolved.
+    pairs and ``links`` a list of (label, url) pairs, already resolved. When
+    ``spec`` is given, every input parameter and generated output is listed.
     """
+    figure = bool(spec and any(o["kind"] == "figure" for o in spec["outputs"]))
     parts = [
         '<div style="font-family:%s;color:#1C2420;margin:0;padding:0">' % _FONT,
         _swatch_rail(),
-        '<p style="margin:16px 0 4px 0;font-size:10px;font-weight:700;color:#6B756E;'
+        '<p style="margin:16px 0 8px 0;font-size:10px;font-weight:700;color:#6B756E;'
         'letter-spacing:1.2px">LCZ4QGIS &nbsp;/&nbsp; %s</p>' % html.escape(group),
-        '<h2 style="margin:0 0 10px 0;font-size:22px;font-weight:700;color:#1C2420">%s</h2>' % html.escape(title),
-        '<p style="margin:0 0 4px 0;font-size:13px;line-height:1.55;color:#2B342E">%s</p>' % html.escape(description),
+        '<p style="margin:0 0 4px 0;font-size:14px;line-height:1.55;color:#1C2420">%s</p>' % html.escape(description),
     ]
     if doc:
         if doc.get("when"):
             parts.append(_help_section("WHEN TO USE IT"))
             parts.append('<p style="margin:0;font-size:13px;line-height:1.55;color:#2B342E">%s</p>'
                          % html.escape(doc["when"]))
-        if outputs:
-            parts.append(_help_section("OUTPUTS"))
-            parts.append('<p style="margin:0;font-size:12px;line-height:1.5;color:#3C463F">%s</p>'
-                         % html.escape("; ".join(outputs) + "."))
+        if spec is not None:
+            parts.append(_parameters_html(spec))
+            parts.append(_outputs_html(spec))
+        if figure:
+            parts.append(
+                '<table cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;'
+                'background:#EEF6F1;margin:12px 0 0 0"><tr><td style="padding:8px 11px;font-size:12px;'
+                'line-height:1.5;color:#3C463F"><b style="color:#0B6B46">Publication quality:</b> in the '
+                'advanced parameters, set <b>Figure style</b> (<code>nature</code> or <code>science</code>) '
+                'for journal sizing and typography, and <b>Print resolution (DPI)</b> for the output resolution '
+                '(default 300 DPI; range 72&ndash;1200; use 600 for high-detail line art or print).</td></tr></table>')
         if doc.get("example"):
             parts.append(_help_section("EXAMPLE &mdash; " + html.escape(doc.get("example_title", "WORKFLOW").upper())))
             parts.append('<ol style="margin:4px 0 0 20px;padding:0;font-size:12px;color:#2B342E">')

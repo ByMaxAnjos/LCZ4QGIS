@@ -64,7 +64,15 @@ def test_manual_covers_every_tool():
     for func in FUNCS:
         assert ('id="tool-%s"' % func) in html
         assert (func + "()") in html
+        card = re.search(r'<article class="tool" id="tool-%s".*?</article>' % func, html, re.S)
+        assert card, func
+        block = card.group(0)
+        assert block.count("<h4>") == 1, func  # title shown once per card
+        assert "Parâmetros da função" in block and "Parâmetros gerados" in block, func
+        assert "param-table" in block, func
     assert 'lang="pt-BR"' in html
+    assert "Print resolution (DPI)" in html
+    assert "600 DPI" in html
 
 
 def test_internal_links_and_local_assets_resolve():

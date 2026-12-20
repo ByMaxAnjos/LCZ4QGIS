@@ -12,11 +12,12 @@ import tempfile
 
 from qgis.core import (QgsApplication, QgsAuthMethodConfig, QgsBlockingProcess, QgsProcessingAlgorithm,
                        QgsProcessingException, QgsProcessingParameterAuthConfig, QgsProcessingParameterBoolean,
-                       QgsProcessingParameterEnum, QgsProcessingParameterFeatureSource,
+                       QgsProcessingParameterEnum, QgsProcessingParameterExtent, QgsProcessingParameterFeatureSource,
                        QgsProcessingParameterField, QgsProcessingParameterFileDestination,
                        QgsProcessingParameterNumber, QgsProcessingParameterRasterDestination,
                        QgsProcessingParameterRasterLayer, QgsProcessingParameterString,
                        QgsProcessingParameterVectorDestination)
+from qgis.core import QgsCoordinateReferenceSystem
 from qgis.PyQt.QtCore import QCoreApplication
 
 from . import brand, compat, docs, env
@@ -49,6 +50,14 @@ def parse_strs(text):
     return [t.strip() for t in re.split(r"[,;]", text or "") if t.strip()]
 
 
+def is_set(parameters, key):
+    """True when an optional parameter was actually given (None, '' and QGIS NULL count as unset)."""
+    v = parameters.get(key)
+    if v is None or v == "":
+        return False
+    return not (hasattr(v, "isNull") and v.isNull())
+
+
 def lang_from_locale():
     code = (QgsApplication.locale() or "en")[:2].lower()
     return code if code in ("en", "pt", "es", "zh") else "en"
@@ -76,24 +85,18 @@ class LCZAlgorithm(QgsProcessingAlgorithm):
         return _slug(self.spec["group"])
 
     def tags(self):
-        return ["lcz", "local climate zone", "urban", "climate", "LCZ4py"]
+        return ["lcz", "local climate zone", "urban", "climate", "LCZ4py", self.spec["func"]] + list(self.spec.get("tags", []))
 
     def shortHelpString(self):
         func = self.spec["func"]
         doc = docs.DOCS.get(func)
-        kinds = {"raster": "raster, GeoTIFF", "vector": "vector, GeoPackage",
-                 "figure": "figure, PNG", "table": "table, CSV"}
-        outputs = []
-        for o in self.spec["outputs"]:
-            kind = kinds.get(o["kind"], o["kind"])
-            outputs.append("%s (%s%s)" % (tr(o["label"]), kind, ", optional" if o.get("optional") else ""))
         titles = {s["func"]: s["title"] for s in SPECS}
         related = [tr(titles[r]) for r in (doc or {}).get("related", ()) if r in titles]
         return brand.help_html(
             tr(self.spec["title"]), tr(self.spec["group"]),
             (doc or {}).get("summary") or tr(self.spec["help"]), func,
             doc=doc, terms=docs.terms_for(func), links=docs.links_for(func),
-            outputs=outputs, related=related)
+            related=related, spec=self.spec)
 
     def helpUrl(self):
         return "https://github.com/ByMaxAnjos/LCZ4py"
@@ -158,7 +161,12 @@ class LCZAlgorithm(QgsProcessingAlgorithm):
             self._add(QgsProcessingParameterString(key, label, d, optional=opt), adv)
         elif k in ("number", "int"):
             nt = compat.number_type("Integer" if k == "int" else "Double")
-            self._add(QgsProcessingParameterNumber(key, label, nt, d, optional=opt), adv)
+            bounds = {}
+            if p.get("min") is not None:
+                bounds["minValue"] = p["min"]
+            if p.get("max") is not None:
+                bounds["maxValue"] = p["max"]
+            self._add(QgsProcessingParameterNumber(key, label, nt, d, optional=opt, **bounds), adv)
         elif k == "bool":
             self._add(QgsProcessingParameterBoolean(key, label, bool(d)), adv)
         elif k in ("enum", "multienum"):
@@ -167,6 +175,12 @@ class LCZAlgorithm(QgsProcessingAlgorithm):
             default = ([p["options"].index(x) for x in (d or [])] if multi else p["options"].index(d))
             self._add(QgsProcessingParameterEnum(key, label, labels, allowMultiple=multi, defaultValue=default,
                                                  optional=opt), adv)
+        elif k == "extent":
+            self._add(QgsProcessingParameterExtent(key, label, optional=True), adv)
+        elif k == "numpair":  # two optional numbers -> a (low, high) tuple
+            nt = compat.number_type("Double")
+            self._add(QgsProcessingParameterNumber(key + "_MIN", label + " - " + tr("lower"), nt, optional=True), adv)
+            self._add(QgsProcessingParameterNumber(key + "_MAX", label + " - " + tr("upper"), nt, optional=True), adv)
         elif k == "auth":
             self._add(QgsProcessingParameterAuthConfig(key, label, optional=True), adv)
         elif k == "raster_or_number":
@@ -201,6 +215,15 @@ class LCZAlgorithm(QgsProcessingAlgorithm):
                 has_n = parameters.get(p["key"] + "_VALUE") not in (None, "")
                 if not (has_r or has_n):
                     return False, "%s: %s" % (tr(p["label"]), tr("give a raster or a constant value."))
+        labels = {p["key"]: p["label"] for p in self.spec["params"]}
+        for rule in self.spec.get("requires", ()):  # e.g. a scatter chart needs two index names
+            ctrl = next(q for q in self.spec["params"] if q["key"] == rule["when"])
+            chosen = ctrl["options"][self.parameterAsEnum(parameters, rule["when"], context)]
+            if chosen in rule["in"]:
+                for need in rule["need"]:
+                    if not is_set(parameters, need):
+                        return False, tr("'%s' is required when '%s' is '%s'.") % (
+                            tr(labels[need]), tr(labels[rule["when"]]), chosen)
         return super().checkParameterValues(parameters, context)
 
     # -- execution ----------------------------------------------------------
@@ -269,6 +292,8 @@ class LCZAlgorithm(QgsProcessingAlgorithm):
                 v = v.strip()
                 if p.get("index1") and v.isdigit():  # QGIS counts bands from 1, LCZ4py from 0
                     kwargs[kw] = int(v) - 1
+                elif p.get("digits") and v.isdigit():  # LCZ4py takes a 1-based int here (or a band name)
+                    kwargs[kw] = int(v)
                 elif v or not p.get("optional"):
                     kwargs[kw] = v
             elif k == "intlist":
@@ -280,16 +305,37 @@ class LCZAlgorithm(QgsProcessingAlgorithm):
                 if v:
                     kwargs[kw] = v
             elif k == "number":
+                if p.get("optional") and not is_set(parameters, key):
+                    continue
                 v = self.parameterAsDouble(parameters, key, context)
-                if not (p.get("zero_none") and v == 0):
+                if p.get("zero_null") and v == 0:  # 0 means "None" for LCZ4py (e.g. native resolution)
+                    kwargs[kw] = None
+                elif not (p.get("zero_none") and v == 0):
                     kwargs[kw] = v
             elif k == "int":
-                kwargs[kw] = self.parameterAsInt(parameters, key, context)
+                if p.get("optional") and not is_set(parameters, key):
+                    continue
+                v = self.parameterAsInt(parameters, key, context)
+                if p.get("zero_none") and v == 0:
+                    continue
+                kwargs[kw] = v - 1 if p.get("index1") else v
+            elif k == "extent":
+                if is_set(parameters, key):
+                    r = self.parameterAsExtent(parameters, key, context, QgsCoordinateReferenceSystem("EPSG:4326"))
+                    kwargs[kw] = [r.xMinimum(), r.yMinimum(), r.xMaximum(), r.yMaximum()]
+            elif k == "numpair":
+                if is_set(parameters, key + "_MIN") and is_set(parameters, key + "_MAX"):
+                    kwargs[kw] = [self.parameterAsDouble(parameters, key + "_MIN", context),
+                                  self.parameterAsDouble(parameters, key + "_MAX", context)]
             elif k == "bool":
                 kwargs[kw] = self.parameterAsBool(parameters, key, context)
             elif k == "enum":
                 v = p["options"][self.parameterAsEnum(parameters, key, context)]
-                if v != "":
+                if "map" in p:  # display value -> LCZ4py value (None = leave at its default)
+                    v = p["map"][v]
+                    if v is not None:
+                        kwargs[kw] = v
+                elif v != "":
                     kwargs[kw] = v
             elif k == "multienum":
                 v = [p["options"][i] for i in self.parameterAsEnums(parameters, key, context)]
