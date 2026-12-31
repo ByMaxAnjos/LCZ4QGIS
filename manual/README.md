@@ -29,5 +29,5 @@ O manual usa o template visual do LCZ (fundo `#f5f5f7`, tinta `#1d1d1f`, linhas 
 - `vaduz-map.png`, `vaduz-area.png` — saídas reais do LCZ4py 0.2.0 sobre o mapa LCZ de Vaduz, Liechtenstein.
 - `berlin-uhi.png` — saída real de `lcz_uhi_intensity` com o conjunto de exemplo de Berlim.
 - `sentinel2-juiz-de-fora.png` — composição Sentinel-2 L2A do caderno 04 do LCZ4py.
-- `settings-light.png`, `settings-dark.png`, `help-panel.png` — capturas da interface do plugin no QGIS.
+- `settings-light.png`, `settings-dark.png`, `help-panel.png`, `figure-viewer.png` — capturas da interface do plugin no QGIS.
 - `lcz.svg` — ícone do plugin.

@@ -291,6 +291,13 @@ INTERFACE = """
 """ + fig("assets/help-panel.png", "Painel Help da ferramenta Surface UHI com resumo, quando usar e parâmetros de entrada.", "O painel <strong>Help</strong> da ferramenta <strong>Surface UHI (LST-based)</strong> em QGIS. O título aparece apenas na janela do algoritmo; o texto começa pelo resumo e lista os parâmetros de entrada, as saídas geradas, o exemplo, os termos e os links.", cls="help-fig", width=360) + """
 <p>O log de execução, na parte inferior, informa o andamento, avisos e erros. Em execuções demoradas, o botão de cancelar interrompe o processo externo e os processos filhos. Se uma saída opcional não for gerada, o log mostra um aviso em vez de apagar as demais.</p>
 
+<h3>Visualizador de figuras dentro do QGIS</h3>
+<p>Sempre que uma ferramenta gera figura, o PNG é salvo no destino escolhido e também aparece no painel <strong>LCZ4QGIS figures</strong>, um dock à direita da janela do QGIS. Não é preciso sair do QGIS para conferir o resultado.</p>
+<p>No topo do painel, a lista suspensa guarda as figuras geradas na sessão. Os botões <strong>Fit</strong>, <strong>−</strong>, <strong>+</strong> e <strong>1:1</strong> controlam o zoom; <strong>Ctrl + roda do mouse</strong> também amplia e reduz, e um clique duplo alterna entre ajustar à janela e tamanho real. <strong>Open file</strong> abre o PNG no visualizador de imagens do sistema e <strong>Open folder</strong> abre a pasta onde ele foi salvo. A linha de informações mostra as dimensões em pixels, a resolução em DPI e se um relatório HTML foi salvo.</p>
+<p>Quando uma ferramenta gera várias figuras de uma vez (por exemplo, um mapa por parâmetro com sufixos <code>_2</code>, <code>_3</code> etc.), o visualizador exibe o primeiro arquivo; os demais ficam na mesma pasta e podem ser acessados por <strong>Open folder</strong>.</p>
+<p>A caixa <strong>Open after run</strong> controla se o painel deve abrir sozinho nas próximas execuções. Para reabri-lo manualmente, use o ícone <strong>LCZ4QGIS figure viewer</strong> na barra de ferramentas ou o menu <em>Plugins › LCZ4QGIS</em>. Em execuções sem interface gráfica, como o <code>qgis_process</code>, o painel não é aberto; os arquivos continuam sendo gravados normalmente.</p>
+""" + fig("assets/figure-viewer.png", "Painel LCZ4QGIS figures exibindo um mapa LCZ de Vaduz com controles de zoom, abertura de arquivo e pasta.", "O visualizador interno <strong>LCZ4QGIS figures</strong> exibe o PNG gerado pela ferramenta, com histórico da sessão, zoom, tamanho real e atalhos para abrir o arquivo ou a pasta. O PNG continua salvo no destino escolhido.", width=430) + """
+
 <h3>Parâmetros comuns</h3>
 <p>Alguns campos se repetem e mudam pouco entre ferramentas.</p>
 """ + table(

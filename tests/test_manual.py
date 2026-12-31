@@ -43,7 +43,8 @@ def _parse():
 
 def test_manual_files_exist():
     for name in ("index.html", "LCZ4QGIS-Manual.pdf", "styles.css", "manual.js", "build.py",
-                 "assets/lcz.svg", "assets/settings-light.png", "assets/help-panel.png"):
+                 "assets/lcz.svg", "assets/settings-light.png", "assets/help-panel.png",
+                 "assets/figure-viewer.png"):
         path = MANUAL / name
         assert path.exists() and path.stat().st_size > 0, name
     pdf = (MANUAL / "LCZ4QGIS-Manual.pdf").read_bytes()

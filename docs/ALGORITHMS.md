@@ -728,7 +728,7 @@ Downloads and aligns Urban Canopy Parameters (UCPs) — building height and frac
 
 | Output | Key | Format | Notes |
 |---|---|---|---|
-| UCP stack | `OUTPUT` | GeoTIFF | optional |
+| UCP stack (when no stations are given) | `OUTPUT` | GeoTIFF | optional |
 | Values at stations (CSV) | `TABLE` | CSV | optional |
 | Report (HTML) | `REPORT` | HTML | optional; optional HTML report with embedded figures and tables |
 

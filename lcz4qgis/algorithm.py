@@ -193,14 +193,15 @@ class LCZAlgorithm(QgsProcessingAlgorithm):
     def _init_output(self, o):
         opt = bool(o.get("optional"))
         key, label, kind = o["key"], tr(o["label"]), o["kind"]
+        on_by_default = (not opt) or bool(o.get("by_default"))  # optional outputs can still be pre-selected
         if kind == "raster":
-            self.addParameter(QgsProcessingParameterRasterDestination(key, label, optional=opt, createByDefault=not opt))
+            self.addParameter(QgsProcessingParameterRasterDestination(key, label, optional=opt, createByDefault=on_by_default))
         elif kind == "vector":
-            self.addParameter(QgsProcessingParameterVectorDestination(key, label, optional=opt, createByDefault=not opt))
+            self.addParameter(QgsProcessingParameterVectorDestination(key, label, optional=opt, createByDefault=on_by_default))
         else:
             filt = "PNG images (*.png)" if kind == "figure" else "CSV files (*.csv)"
             self.addParameter(QgsProcessingParameterFileDestination(key, label, filt, optional=opt,
-                                                                    createByDefault=not opt))
+                                                                    createByDefault=on_by_default))
 
     # -- validation ---------------------------------------------------------
     def checkParameterValues(self, parameters, context):
@@ -347,6 +348,9 @@ class LCZAlgorithm(QgsProcessingAlgorithm):
                     secrets[kwarg] = cred.get(field, "")
         outputs, wanted = [], {}
         for o in self.spec["outputs"]:
+            if (o.get("only_if") and not is_set(parameters, o["only_if"])) or \
+                    (o.get("only_if_not") and is_set(parameters, o["only_if_not"])):
+                continue  # this output does not apply to the chosen inputs (e.g. the raster stack when stations are given)
             if o["kind"] in ("raster", "vector"):
                 dest = self.parameterAsOutputLayer(parameters, o["key"], context)
             else:
@@ -367,6 +371,9 @@ class LCZAlgorithm(QgsProcessingAlgorithm):
         state = {"buf": "", "pid": None, "result": None, "error": None, "trace": ""}
         try:
             job, wanted = self._build_job(parameters, context, feedback, workdir)
+            if self.spec.get("need_any_output") and not wanted:  # fail now, not after minutes of downloading
+                raise QgsProcessingException(tr("Choose at least one output to save (with stations: the CSV table; "
+                                                "without stations: the raster stack)."))
             job_file = os.path.join(workdir, "job.json")
             fd = os.open(job_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)  # may hold credentials
             with os.fdopen(fd, "w", encoding="utf-8") as fh:
@@ -435,6 +442,20 @@ class LCZAlgorithm(QgsProcessingAlgorithm):
             if report and produced:
                 self._write_report(report, produced)
                 results["REPORT"] = report
+            figure_outputs = []
+            for o in self.spec["outputs"]:
+                if o["kind"] == "figure":
+                    path = results.get(o["key"]) or produced.get(o["key"])
+                    if path and os.path.splitext(path)[1].lower() in (".png", ".jpg", ".jpeg", ".webp", ".bmp"):
+                        figure_outputs.append({"path": path, "label": tr(o["label"])})
+            if figure_outputs:
+                try:
+                    from . import figures
+                    figures.notify({"tool": self.displayName(), "func": self.spec["func"],
+                                    "figures": figure_outputs,
+                                    "report": report if report and os.path.exists(report) else ""})
+                except Exception:  # the figure is already on disk; a viewer problem must not fail the run
+                    pass
             return results
         finally:
             shutil.rmtree(workdir, ignore_errors=True)

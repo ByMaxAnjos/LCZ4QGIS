@@ -75,3 +75,26 @@ def test_error_is_reported_as_json(tmp_path):
     _, lines = run({"func": "lcz_cal_area", "kwargs": {}, "inputs": {"x": {"adapter": "path", "path": "/nope.tif"}},
                     "outputs": []}, tmp_path)
     assert any("error" in m for m in lines)
+
+
+def _load_runner():
+    """Import runner.py without letting it hijack pytest's stdout (it redirects prints to stderr on import)."""
+    import importlib.util
+    saved = sys.stdout
+    spec = importlib.util.spec_from_file_location("lcz_runner_under_test", RUNNER)
+    mod = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.stdout = saved
+    return mod
+
+
+def test_partial_failures_are_surfaced_as_warnings():
+    runner = _load_runner()
+    assert runner.failure_notes({"failed_variables": []}) == []
+    assert runner.failure_notes("a path string") == []
+    note = runner.failure_notes({"failed_variables": [("hi_90", "vsicurl failed"), ("zdm_0", "timeout")]})[0]
+    assert "2 variable(s)" in note and "hi_90" in note and "zdm_0" in note
+    many = runner.failure_notes({"failed_variables": [(f"v{i}", "x") for i in range(20)]})[0]
+    assert "20 variable(s)" in many and many.count(",") <= 12 and "..." in many

@@ -121,3 +121,10 @@ def test_palettes_and_styles_match_lcz4py():
     assert set(_opts("lcz_ts", "PALETTE")) == set(lcz_theme.METBREWER_PALETTES)
     assert set(_opts("lcz_plot_interp", "PALETTE")) == set(_mod("LCZ4py.local.lcz_plot_interp")._PALETTES)
     assert set(_opts("lcz_cal_area", "STYLE")) == {"default", "nature", "science", "generic_bw"}
+
+
+@pytest.mark.parametrize("spec", SPECS, ids=lambda s: s["func"])
+def test_a_default_run_writes_something(spec):
+    """Running with the dialog defaults must not silently produce nothing (an all-optional output set did)."""
+    outs = spec["outputs"]
+    assert not outs or any((not o.get("optional")) or o.get("by_default") for o in outs), spec["func"]

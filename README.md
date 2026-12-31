@@ -28,6 +28,9 @@ Each algorithm writes a small JSON job, runs `runner.py` in a separate Python an
 - `algorithm.py`: one generic `QgsProcessingAlgorithm` built from a spec.
 - `runner.py`: runs in the external Python; adapts inputs (stations, tables, ROI, stacks) and writes outputs
   (GeoTIFF with the LCZ colour table and band names, CSV, GeoPackage, PNG).
+- `figures.py`: built-in **LCZ4QGIS figures** dock — shows each PNG inside QGIS after a figure tool runs, with session history,
+  fit/zoom/1:1 controls and shortcuts to open the file or folder. Can be reopened from the toolbar/menu; disable auto-open with
+  *Open after run*.
 - `env.py` / `options.py`: environment discovery, `uv`-managed venv installer, *Settings > Options > LCZ4QGIS*.
 - `brand.py`: the LCZ palette and shared styling for the icon, settings page, algorithm help and HTML reports.
 - `docs.py`: didactic content (summary, examples, glossary, links) for every tool; shared by the Processing help and the Markdown guide.

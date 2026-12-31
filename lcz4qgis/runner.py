@@ -219,6 +219,17 @@ def write_figure(value, dest, dpi=None):
     raise TypeError(f"cannot write figure from {type(value).__name__}")
 
 
+def failure_notes(result):
+    """Warnings for partial failures LCZ4py only logs (e.g. lcz_get_ucp: one variable could not be downloaded)."""
+    failed = result.get("failed_variables") if isinstance(result, dict) else None
+    if not failed:
+        return []
+    names = [str(f[0]) if isinstance(f, (list, tuple)) and f else str(f) for f in failed]
+    shown = ", ".join(names[:12]) + (" ..." if len(names) > 12 else "")
+    return [f"{len(names)} variable(s) could not be processed and are missing from the result: {shown}. "
+            "This is usually a network problem; run again (finished downloads are cached)."]
+
+
 def pick(result, attr):
     if attr in (".", "", None):
         return result
@@ -321,6 +332,8 @@ def main():
         except Exception as e:  # one bad optional output must not lose the others
             emit(warn=f"{key}: {type(e).__name__}: {e}")
 
+    for note in failure_notes(result):
+        emit(warn=note)
     stats = pick(result, "stats")
     if isinstance(result, (int, float, str)):
         stats = {"result": result}

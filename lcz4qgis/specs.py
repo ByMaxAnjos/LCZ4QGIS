@@ -173,7 +173,10 @@ SPECS = [
                   O("POLYGONS", "Parameters (polygons)", "vector", "gdf", override={"ishp": True, "istack": False}, optional=True)]),
     dict(func="lcz_get_ucp", group=G3, title="Get Urban Canopy Parameters (GHSL, WUMPOD, vegetation)",
          help="Download and align Urban Canopy Parameters (UCP: building height and fraction, vegetation, roughness) "
-              "to the LCZ extent. Without stations: raster stack; with stations: CSV values at station points.",
+              "to the LCZ extent. Without stations the result is a raster stack; with stations it is a CSV with the values at "
+              "each station. Both outputs are on by default and only the one that applies is written. The first run for a city "
+              "downloads several tiles and can take 5-10 minutes (the progress bar stays still; watch the log); results are "
+              "cached in ~/.lcz4r_cache/ucp, so repeated runs are fast.",
          params=[P("raster", "LCZ_MAP", "LCZ map", kw="lcz_map"),
                  P("vector", "STATIONS", "Stations (points, optional)", kw="stations", adapter="gdf", optional=True),
                  P("bool", "PROCESS_GHSL", "GHSL (built-up and population)", default=True, adv=True),
@@ -181,8 +184,11 @@ SPECS = [
                  P("bool", "PROCESS_VEGETATION", "Vegetation and canopy cover", default=True, adv=True),
                  P("bool", "PROCESS_DIRECTIONAL", "Directional parameters (street canyons)", default=True, adv=True)],
          fixed={"cache_dir": "~/.lcz4r_cache/ucp"},
-         outputs=[O("OUTPUT", "UCP stack", "raster", "stack_path", optional=True),
-                  O("TABLE", "Values at stations (CSV)", "table", "df_vars", optional=True)]),
+         need_any_output=True,
+         outputs=[O("OUTPUT", "UCP stack (when no stations are given)", "raster", "stack_path", optional=True, by_default=True,
+                    only_if_not="STATIONS"),
+                  O("TABLE", "Values at stations (CSV)", "table", "df_vars", optional=True, by_default=True,
+                    only_if="STATIONS")]),
 
     # --------------------------------------------------- 4 remote sensing ----
     dict(func="lcz_get_lst", group=G4, title="Get land surface temperature (GOES / Sentinel-3 / Landsat)",

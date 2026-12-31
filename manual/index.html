@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Manual do LCZ4QGIS · versão 0.2.0</title>
+<title>Manual do LCZ4QGIS · versão 0.2.2</title>
 <meta name="description" content="Manual completo do LCZ4QGIS: instalação, fundamentos, oito trilhas de aprendizagem, referência das 41 ferramentas, solução de problemas e glossário.">
 <link rel="icon" type="image/svg+xml" href="assets/lcz.svg">
 <link rel="stylesheet" href="styles.css">
@@ -14,14 +14,14 @@
 <header class="topbar">
   <a class="brand" href="#capa" aria-label="Manual do LCZ4QGIS, início">
     <img src="assets/lcz.svg" alt="" width="28" height="28">
-    <span><b>LCZ4QGIS</b><small>Manual · v0.2.0</small></span>
+    <span><b>LCZ4QGIS</b><small>Manual · v0.2.2</small></span>
   </a>
   <nav class="topnav" aria-label="Navegação principal">
     <a href="#primeiros-passos">Primeiros passos</a>
     <a href="#trilha-mapa">Trilhas</a>
     <a href="#referencia">Ferramentas</a>
     <a href="#solucao">Ajuda</a>
-    <span class="ver">v0.2.0</span>
+    <span class="ver">v0.2.2</span>
     <a class="pdf-btn" href="LCZ4QGIS-Manual.pdf">PDF</a>
   </nav>
   <button class="menu-btn" type="button" data-menu aria-expanded="false" aria-controls="sidebar">Sumário</button>
@@ -31,7 +31,7 @@
   <section class="cover" id="capa">
     <div class="cover-inner">
       <div class="cover-copy">
-        <span class="eyebrow">Guia completo · versão 0.2.0</span>
+        <span class="eyebrow">Guia completo · versão 0.2.2</span>
         <h1>Manual do<br>LCZ4QGIS</h1>
         <p class="cover-sub">Local Climate Zones no QGIS: mapas, parâmetros urbanos, sensoriamento remoto, clima em grade, ilhas de calor, interpolação espacial e seca.</p>
         <div class="cover-actions">
@@ -102,7 +102,7 @@
 <a href="#apendice-parametros">Apêndice B. Parâmetros LCZ</a>
 </div>
       <div class="side-foot">
-        Manual do LCZ4QGIS v0.2.0.<br>
+        Manual do LCZ4QGIS v0.2.2.<br>
         <a href="https://github.com/ByMaxAnjos/LCZ4QGIS">Código-fonte</a> ·
         <a href="https://github.com/ByMaxAnjos/LCZ4py">LCZ4py</a> ·
         <a href="https://github.com/ByMaxAnjos/LCZ4r">LCZ4r</a>
@@ -111,7 +111,7 @@
 
     <div class="content" id="conteudo">
 <section id="sumario" class="chapter toc-page" data-part="Sumário">
-<span class="eyebrow">Manual do LCZ4QGIS · versão 0.2.0</span><h2>Sumário</h2>
+<span class="eyebrow">Manual do LCZ4QGIS · versão 0.2.2</span><h2>Sumário</h2>
 <div class="toc-columns">
 <div class="toc-part">Comece aqui</div><ul class="toc-list">
 <li><a href="#sobre">Sobre este manual</a></li>
@@ -332,6 +332,13 @@
 <p>Ao abrir uma ferramenta, a metade superior da janela contém os parâmetros. Parâmetros avançados ficam escondidos atrás do botão de opções avançadas e incluem filtros de tempo, estilo e resolução da figura, título, legenda, modelo de variograma e credenciais. O painel <strong>Help</strong>, à direita, traz a mesma documentação didática da seção de referência: resumo, quando usar, todos os parâmetros de entrada, os parâmetros gerados em cada saída, exemplo passo a passo, termos e links. O nome da ferramenta não é repetido no início do texto, porque o QGIS já o exibe no topo da janela.</p>
 <figure class="figure help-fig" style="max-width:360px"><img src="assets/help-panel.png" alt="Painel Help da ferramenta Surface UHI com resumo, quando usar e parâmetros de entrada."><figcaption>O painel <strong>Help</strong> da ferramenta <strong>Surface UHI (LST-based)</strong> em QGIS. O título aparece apenas na janela do algoritmo; o texto começa pelo resumo e lista os parâmetros de entrada, as saídas geradas, o exemplo, os termos e os links.</figcaption></figure>
 <p>O log de execução, na parte inferior, informa o andamento, avisos e erros. Em execuções demoradas, o botão de cancelar interrompe o processo externo e os processos filhos. Se uma saída opcional não for gerada, o log mostra um aviso em vez de apagar as demais.</p>
+
+<h3>Visualizador de figuras dentro do QGIS</h3>
+<p>Sempre que uma ferramenta gera figura, o PNG é salvo no destino escolhido e também aparece no painel <strong>LCZ4QGIS figures</strong>, um dock à direita da janela do QGIS. Não é preciso sair do QGIS para conferir o resultado.</p>
+<p>No topo do painel, a lista suspensa guarda as figuras geradas na sessão. Os botões <strong>Fit</strong>, <strong>−</strong>, <strong>+</strong> e <strong>1:1</strong> controlam o zoom; <strong>Ctrl + roda do mouse</strong> também amplia e reduz, e um clique duplo alterna entre ajustar à janela e tamanho real. <strong>Open file</strong> abre o PNG no visualizador de imagens do sistema e <strong>Open folder</strong> abre a pasta onde ele foi salvo. A linha de informações mostra as dimensões em pixels, a resolução em DPI e se um relatório HTML foi salvo.</p>
+<p>Quando uma ferramenta gera várias figuras de uma vez (por exemplo, um mapa por parâmetro com sufixos <code>_2</code>, <code>_3</code> etc.), o visualizador exibe o primeiro arquivo; os demais ficam na mesma pasta e podem ser acessados por <strong>Open folder</strong>.</p>
+<p>A caixa <strong>Open after run</strong> controla se o painel deve abrir sozinho nas próximas execuções. Para reabri-lo manualmente, use o ícone <strong>LCZ4QGIS figure viewer</strong> na barra de ferramentas ou o menu <em>Plugins › LCZ4QGIS</em>. Em execuções sem interface gráfica, como o <code>qgis_process</code>, o painel não é aberto; os arquivos continuam sendo gravados normalmente.</p>
+<figure class="figure " style="max-width:430px"><img src="assets/figure-viewer.png" alt="Painel LCZ4QGIS figures exibindo um mapa LCZ de Vaduz com controles de zoom, abertura de arquivo e pasta."><figcaption>O visualizador interno <strong>LCZ4QGIS figures</strong> exibe o PNG gerado pela ferramenta, com histórico da sessão, zoom, tamanho real e atalhos para abrir o arquivo ou a pasta. O PNG continua salvo no destino escolhido.</figcaption></figure>
 
 <h3>Parâmetros comuns</h3>
 <p>Alguns campos se repetem e mudam pouco entre ferramentas.</p>
@@ -920,7 +927,7 @@
 <div class="tool-related">Veja também: <a href="#tool-lcz_plot_parameters">Plot LCZ morphological parameters</a> · <a href="#tool-lcz_get_ucp">Get Urban Canopy Parameters (GHSL, WUMPOD, vegetation)</a> · <a href="#tool-lcz_anthropogenic_heat">Anthropogenic heat flux</a></div>
 <div class="tool-links"><a href="https://github.com/ByMaxAnjos/LCZ4py/blob/main/LCZ4py/general/lcz_get_parameters.py">Código-fonte (LCZ4py)</a><a href="https://colab.research.google.com/github/ByMaxAnjos/LCZ4py/blob/main/notebooks/general/03_morphological_parameters.en.ipynb">Tutorial em inglês (Colab)</a><a href="https://colab.research.google.com/github/ByMaxAnjos/LCZ4py/blob/main/notebooks/general/03_morphological_parameters.pt.ipynb">Tutorial em português (Colab)</a><a href="https://doi.org/10.1175/BAMS-D-11-00019.1">Stewart &amp; Oke (2012), LCZ parameter ranges</a><a href="https://www.nature.com/articles/s41598-025-92000-0">Anjos et al. (2025), artigo do LCZ4r / LCZ4py</a></div>
 </div></article>
-<article class="tool" id="tool-lcz_get_ucp" data-search="get urban canopy parameters (ghsl, wumpod, vegetation) lcz_get_ucp 3 - morphological parameters baixa e alinha parametros do dossel urbano (ucp), como altura e fracao construida, cobertura vegetal e rugosidade, a sua area lcz. use quando precisar de covariaveis de forma urbana observadas por sensoriamento remoto, por exemplo como preditores em **interpolate with machine learning + ucp**. exige internet; os dados brutos ficam em `~/.lcz4r_cache/ucp`. sem estacoes voce recebe uma pilha raster; com estacoes, uma tabela csv com os valores nos pontos. sem estacoes: geotiff multibanda de ucp alinhado ao mapa lcz. com uma camada de pontos em **stations**: csv com os valores de ucp em cada estacao; nesse modo a pilha raster nao e gerada. o primeiro download costuma ser grande. conecte o mapa lcz em **lcz map**. deixe **stations (points, optional)** vazio para gerar uma pilha raster. mantenha **ghsl (built-up and population)**, **wumpod (building morphology)**, **vegetation and canopy cover** e **directional parameters (street canyons)** marcados para a pilha completa, ou desmarque o que nao precisa. defina o destino de **ucp stack** e clique em **run**. as camadas ghsl podem ser pesadas em areas extensas. para um teste inicial, desmarque ghsl e mantenha wumpod, vegetacao e parametros direcionais. lcz map lcz_map raster — stations (points, optional) stations camada vetorial — ghsl (built-up and population) process_ghsl sim/nao padrao: sim wumpod (building morphology) process_wumpod sim/nao padrao: sim vegetation and canopy cover process_vegetation sim/nao padrao: sim directional parameters (street canyons) process_directional sim/nao padrao: sim parallel workers (0 = automatic) n_workers inteiro padrao: 0; min. 0; 0 = automatico variables to process (comma separated, e.g. lf, lp, hgt, tree, urban_frc; empty = all) variables lista de texto — ghsl tile ids (comma separated, empty = automatic) ghsl_tiles lista de texto — ucp stack output geotiff values at stations (csv) table csv report (html) report html">
+<article class="tool" id="tool-lcz_get_ucp" data-search="get urban canopy parameters (ghsl, wumpod, vegetation) lcz_get_ucp 3 - morphological parameters baixa e alinha parametros do dossel urbano (ucp), como altura e fracao construida, cobertura vegetal e rugosidade, a sua area lcz. use quando precisar de covariaveis de forma urbana observadas por sensoriamento remoto, por exemplo como preditores em **interpolate with machine learning + ucp**. exige internet; os dados brutos ficam em `~/.lcz4r_cache/ucp`. sem estacoes voce recebe uma pilha raster; com estacoes, uma tabela csv com os valores nos pontos. sem estacoes: geotiff multibanda de ucp alinhado ao mapa lcz. com uma camada de pontos em **stations**: csv com os valores de ucp em cada estacao; nesse modo a pilha raster nao e gerada. o primeiro download costuma ser grande. conecte o mapa lcz em **lcz map**. deixe **stations (points, optional)** vazio para gerar uma pilha raster. mantenha **ghsl (built-up and population)**, **wumpod (building morphology)**, **vegetation and canopy cover** e **directional parameters (street canyons)** marcados para a pilha completa, ou desmarque o que nao precisa. defina o destino de **ucp stack** e clique em **run**. as camadas ghsl podem ser pesadas em areas extensas. para um teste inicial, desmarque ghsl e mantenha wumpod, vegetacao e parametros direcionais. lcz map lcz_map raster — stations (points, optional) stations camada vetorial — ghsl (built-up and population) process_ghsl sim/nao padrao: sim wumpod (building morphology) process_wumpod sim/nao padrao: sim vegetation and canopy cover process_vegetation sim/nao padrao: sim directional parameters (street canyons) process_directional sim/nao padrao: sim parallel workers (0 = automatic) n_workers inteiro padrao: 0; min. 0; 0 = automatico variables to process (comma separated, e.g. lf, lp, hgt, tree, urban_frc; empty = all) variables lista de texto — ghsl tile ids (comma separated, empty = automatic) ghsl_tiles lista de texto — ucp stack (when no stations are given) output geotiff values at stations (csv) table csv report (html) report html">
 <div class="tool-top"><h4>Get Urban Canopy Parameters (GHSL, WUMPOD, vegetation)</h4><span class="tool-fn">lcz_get_ucp()</span></div>
 <p class="tool-summary">Baixa e alinha Parâmetros do Dossel Urbano (UCP), como altura e fração construída, cobertura vegetal e rugosidade, à sua área LCZ.</p>
 <div class="tool-block"><p class="tool-label">Quando usar</p><p>Use quando precisar de covariáveis de forma urbana observadas por sensoriamento remoto, por exemplo como preditores em <strong>Interpolate with machine learning + UCP</strong>. Exige internet; os dados brutos ficam em <code>~/.lcz4r_cache/ucp</code>. Sem estações você recebe uma pilha raster; com estações, uma tabela CSV com os valores nos pontos.</p></div>
@@ -942,7 +949,7 @@
 <div class="table-wrap param-wrap"><table class="param-table"><thead><tr>
 <th>Saída</th><th>Chave</th><th>Formato</th><th>Observação</th>
 </tr></thead><tbody>
-<tr><td><strong>UCP stack</strong></td><td><code>OUTPUT</code></td><td>GeoTIFF</td><td>opcional</td></tr>
+<tr><td><strong>UCP stack (when no stations are given)</strong></td><td><code>OUTPUT</code></td><td>GeoTIFF</td><td>opcional</td></tr>
 <tr><td><strong>Values at stations (CSV)</strong></td><td><code>TABLE</code></td><td>CSV</td><td>opcional</td></tr>
 <tr><td><strong>Report (HTML)</strong></td><td><code>REPORT</code></td><td>HTML</td><td>opcional; relatório HTML opcional com figuras e tabelas incorporadas</td></tr>
 </tbody></table></div></div>
@@ -2413,7 +2420,7 @@ print(areas[&quot;TABLE&quot;])</code></pre></div>
 <tr><td>Visualização e área</td><td><a href="#tool-plot_lcz_relationship">Plot LCZ vs. continuous variable</a></td><td><code>plot_lcz_relationship()</code></td><td>Figure (PNG) (PNG)</td></tr>
 <tr><td>Visualização e área</td><td><a href="#tool-plot_grid_only">Plot polygon grid</a></td><td><code>plot_grid_only()</code></td><td>Figure (PNG) (PNG)</td></tr>
 <tr><td>Parâmetros morfológicos</td><td><a href="#tool-lcz_get_parameters">Get LCZ parameters (34 morphological and thermal)</a></td><td><code>lcz_get_parameters()</code></td><td>Parameters stack (GeoTIFF); Parameters (polygons) (GeoPackage, opcional)</td></tr>
-<tr><td>Parâmetros morfológicos</td><td><a href="#tool-lcz_get_ucp">Get Urban Canopy Parameters (GHSL, WUMPOD, vegetation)</a></td><td><code>lcz_get_ucp()</code></td><td>UCP stack (GeoTIFF, opcional); Values at stations (CSV) (CSV, opcional)</td></tr>
+<tr><td>Parâmetros morfológicos</td><td><a href="#tool-lcz_get_ucp">Get Urban Canopy Parameters (GHSL, WUMPOD, vegetation)</a></td><td><code>lcz_get_ucp()</code></td><td>UCP stack (when no stations are given) (GeoTIFF, opcional); Values at stations (CSV) (CSV, opcional)</td></tr>
 <tr><td>Sensoriamento remoto</td><td><a href="#tool-lcz_get_lst">Get land surface temperature (GOES / Sentinel-3 / Landsat)</a></td><td><code>lcz_get_lst()</code></td><td>LST stack (GeoTIFF)</td></tr>
 <tr><td>Sensoriamento remoto</td><td><a href="#tool-lcz_get_planetary_computer">Get Planetary Computer imagery</a></td><td><code>lcz_get_planetary_computer()</code></td><td>Imagery stack (GeoTIFF)</td></tr>
 <tr><td>Sensoriamento remoto</td><td><a href="#tool-lcz_get_indices">Compute spectral indices</a></td><td><code>lcz_get_indices()</code></td><td>Indices stack (GeoTIFF)</td></tr>
@@ -2465,7 +2472,7 @@ print(areas[&quot;TABLE&quot;])</code></pre></div>
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <span>Manual do LCZ4QGIS · versão 0.2.0 · desenvolvido por Max Anjos</span>
+    <span>Manual do LCZ4QGIS · versão 0.2.2 · desenvolvido por Max Anjos</span>
     <span class="footer-links">
       <a href="https://github.com/ByMaxAnjos/LCZ4QGIS">GitHub</a>
       <a href="https://github.com/ByMaxAnjos/LCZ4QGIS/issues">Issues</a>
