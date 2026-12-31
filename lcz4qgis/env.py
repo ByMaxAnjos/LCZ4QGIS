@@ -19,7 +19,7 @@ _UNSET = ["PYTHONHOME", "PYTHONPATH", "GDAL_DATA", "GDAL_DRIVER_PATH", "PROJ_LIB
           "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH", "DYLD_FALLBACK_LIBRARY_PATH", "DYLD_FRAMEWORK_PATH"]
 
 
-def log(msg, level=Qgis.MessageLevel.Info if hasattr(Qgis, "MessageLevel") else Qgis.Info):
+def log(msg, level=Qgis.MessageLevel.Info):
     QgsMessageLog.logMessage(str(msg), TAG, level)
 
 
@@ -74,7 +74,8 @@ def kill_group(pid: int):
     """Kill the runner and every child it spawned (dask, multiprocessing)."""
     try:
         if IS_WIN:
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
+            taskkill = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "taskkill.exe")
+            subprocess.run([taskkill, "/F", "/T", "/PID", str(pid)], capture_output=True)
         else:
             os.killpg(pid, signal.SIGTERM)
             time.sleep(0.5)
@@ -123,7 +124,7 @@ class InstallTask(QgsTask):
     """uv venv --python 3.12 + uv pip install <source>, off the GUI thread."""
 
     def __init__(self, source: str, on_done=None):
-        super().__init__("Installing LCZ4py", QgsTask.Flag.CanCancel if hasattr(QgsTask, "Flag") else QgsTask.CanCancel)
+        super().__init__("Installing LCZ4py", QgsTask.Flag.CanCancel)
         self.source, self.on_done, self.error, self.proc = source, on_done, "", None
 
     def _run(self, cmd):

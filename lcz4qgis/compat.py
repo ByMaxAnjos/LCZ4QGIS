@@ -9,7 +9,7 @@ def flag_advanced():
     try:
         return Qgis.ProcessingParameterFlag.Advanced
     except AttributeError:
-        return QgsProcessingParameterDefinition.FlagAdvanced
+        return QgsProcessingParameterDefinition.Flag.FlagAdvanced
 
 
 def number_type(name):  # "Double" | "Integer"

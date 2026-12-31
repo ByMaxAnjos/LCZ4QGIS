@@ -41,7 +41,7 @@ class FigureView(QGraphicsView):
         self._item = None
         self._fit_mode = True
         self.setFrameShape(_enum(QFrame, "Shape", "NoFrame"))
-        self.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
+        self.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
         self.setDragMode(_enum(QGraphicsView, "DragMode", "ScrollHandDrag"))
         self.setTransformationAnchor(_enum(QGraphicsView, "ViewportAnchor", "AnchorUnderMouse"))
         self.setResizeAnchor(_enum(QGraphicsView, "ViewportAnchor", "AnchorViewCenter"))

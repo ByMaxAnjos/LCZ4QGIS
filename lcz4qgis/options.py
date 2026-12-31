@@ -200,9 +200,8 @@ def _label(text, name, *, wrap=False, rich=False):
     lab.setObjectName(name)
     lab.setWordWrap(wrap)
     if rich:
-        lab.setTextFormat(Qt.TextFormat.RichText if hasattr(Qt, "TextFormat") else Qt.RichText)
-        lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction
-                                    if hasattr(Qt, "TextInteractionFlag") else Qt.TextBrowserInteraction)
+        lab.setTextFormat(Qt.TextFormat.RichText)
+        lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
         lab.setOpenExternalLinks(True)
     return lab
 
@@ -211,8 +210,7 @@ def _spaced_font(label, size, weight, spacing):
     font = QFont(label.font())
     font.setPixelSize(size)
     font.setWeight(weight)
-    font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing if hasattr(QFont, "SpacingType")
-                          else QFont.AbsoluteSpacing, spacing)
+    font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, spacing)
     label.setFont(font)
 
 
@@ -223,8 +221,8 @@ class _PaletteStrip(QWidget):
         super().__init__(parent)
         self._theme = _LIGHT
         self.setFixedSize(190, 40)
-        self.setSizePolicy(QSizePolicy.Policy.Fixed if hasattr(QSizePolicy, "Policy") else QSizePolicy.Fixed,
-                           QSizePolicy.Policy.Fixed if hasattr(QSizePolicy, "Policy") else QSizePolicy.Fixed)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed,
+                           QSizePolicy.Policy.Fixed)
         self.setToolTip("LCZ palette: built types 1–10 and natural types A–G")
 
     def set_theme(self, theme):
@@ -233,8 +231,7 @@ class _PaletteStrip(QWidget):
 
     def paintEvent(self, event):  # noqa: N802 - Qt naming
         painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing if hasattr(QPainter, "RenderHint")
-                              else QPainter.Antialiasing)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         x, y, w, h, gap = 1.0, 1.0, float(self.width() - 2), 14.0, 1.5
         clip = QPainterPath()
         clip.addRoundedRect(QRectF(x, y, w, h), 3.5, 3.5)
@@ -247,19 +244,17 @@ class _PaletteStrip(QWidget):
             painter.fillRect(QRectF(x + i * (cell + gap), y, cell, h), QColor(colour))
         painter.restore()
         painter.setPen(QPen(QColor(self._theme.line_strong), 1.0))
-        painter.setBrush(Qt.BrushStyle.NoBrush if hasattr(Qt, "BrushStyle") else Qt.NoBrush)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawRoundedRect(QRectF(x + 0.5, y + 0.5, w - 1, h - 1), 3.0, 3.0)
 
         font = QFont(self.font())
         font.setPixelSize(9)
-        font.setWeight(QFont.Weight.DemiBold if hasattr(QFont, "Weight") else QFont.DemiBold)
-        font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing if hasattr(QFont, "SpacingType")
-                              else QFont.AbsoluteSpacing, 0.9)
+        font.setWeight(QFont.Weight.DemiBold)
+        font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 0.9)
         painter.setFont(font)
         painter.setPen(QColor(self._theme.muted))
         painter.drawText(QRectF(0, 21, self.width(), 17),
-                         Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
-                         if hasattr(Qt, "AlignmentFlag") else Qt.AlignLeft | Qt.AlignVCenter,
+                         Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
                          "BUILT 1–10  ·  NATURAL A–G")
         painter.end()
 
@@ -271,10 +266,9 @@ class _ModeCard(QFrame):
         super().__init__(parent)
         self.setObjectName("modeCard")
         self.setProperty("selected", False)
-        self.setCursor(Qt.CursorShape.PointingHandCursor if hasattr(Qt, "CursorShape")
-                       else Qt.PointingHandCursor)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding if hasattr(QSizePolicy, "Policy") else QSizePolicy.Expanding,
-                           QSizePolicy.Policy.Preferred if hasattr(QSizePolicy, "Policy") else QSizePolicy.Preferred)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding,
+                           QSizePolicy.Policy.Preferred)
         self.radio = radio
         lay = QVBoxLayout(self)
         lay.setContentsMargins(15, 13, 15, 14)
@@ -282,13 +276,12 @@ class _ModeCard(QFrame):
         radio.setObjectName("modeTitle")
         radio.setCursor(self.cursor())
         desc = _label(description, "modeDesc", wrap=True)
-        desc.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents if hasattr(Qt, "WidgetAttribute")
-                          else Qt.WA_TransparentForMouseEvents, True)
+        desc.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
         lay.addWidget(radio)
         lay.addWidget(desc)
 
     def mouseReleaseEvent(self, event):  # noqa: N802 - Qt naming
-        left = Qt.MouseButton.LeftButton if hasattr(Qt, "MouseButton") else Qt.LeftButton
+        left = Qt.MouseButton.LeftButton
         if event.button() == left and self.rect().contains(event.pos()):
             self.radio.setChecked(True)
         super().mouseReleaseEvent(event)
@@ -298,8 +291,7 @@ class LCZOptionsWidget(QgsOptionsPageWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("lczPage")
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground if hasattr(Qt, "WidgetAttribute")
-                          else Qt.WA_StyledBackground, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self._theme = _theme_for(self)
         self.setStyleSheet(_stylesheet(self._theme))
 
@@ -327,8 +319,7 @@ class LCZOptionsWidget(QgsOptionsPageWidget):
         header.addWidget(mark)
         header.addLayout(titles)
         header.addStretch(1)
-        header.addWidget(self._strip, 0, Qt.AlignmentFlag.AlignVCenter if hasattr(Qt, "AlignmentFlag")
-                         else Qt.AlignVCenter)
+        header.addWidget(self._strip, 0, Qt.AlignmentFlag.AlignVCenter)
         root.addLayout(header)
         root.addSpacing(16)
 
@@ -340,7 +331,7 @@ class LCZOptionsWidget(QgsOptionsPageWidget):
 
         # -- environment mode cards ----------------------------------------
         section = _label("ENVIRONMENT", "sectionLabel")
-        _spaced_font(section, 10, QFont.Weight.Bold if hasattr(QFont, "Weight") else QFont.Bold, 1.3)
+        _spaced_font(section, 10, QFont.Weight.Bold, 1.3)
         root.addWidget(section)
         root.addSpacing(8)
 
@@ -396,10 +387,9 @@ class LCZOptionsWidget(QgsOptionsPageWidget):
             self.uv_note.setText(
                 'uv was not found on PATH. <a href="https://docs.astral.sh/uv/" style="color:%s">Install uv</a> '
                 'or use an existing Python.' % self._theme.primary)
-            self.uv_note.setTextFormat(Qt.TextFormat.RichText if hasattr(Qt, "TextFormat") else Qt.RichText)
+            self.uv_note.setTextFormat(Qt.TextFormat.RichText)
             self.uv_note.setTextInteractionFlags(
-                Qt.TextInteractionFlag.TextBrowserInteraction if hasattr(Qt, "TextInteractionFlag")
-                else Qt.TextBrowserInteraction)
+                Qt.TextInteractionFlag.TextBrowserInteraction)
             self.uv_note.setOpenExternalLinks(True)
         m_actions.addWidget(self.uv_note, 1)
         m.addLayout(m_actions)
@@ -441,8 +431,7 @@ class LCZOptionsWidget(QgsOptionsPageWidget):
         self.btn_check = QPushButton("Check environment")
         self.btn_check.setObjectName("ghostButton")
         self.btn_check.clicked.connect(self._check)
-        s.addWidget(self.statusDot, 0, Qt.AlignmentFlag.AlignVCenter if hasattr(Qt, "AlignmentFlag")
-                    else Qt.AlignVCenter)
+        s.addWidget(self.statusDot, 0, Qt.AlignmentFlag.AlignVCenter)
         s.addWidget(self.status, 1)
         s.addWidget(self.btn_check, 0)
         root.addWidget(status_bar)

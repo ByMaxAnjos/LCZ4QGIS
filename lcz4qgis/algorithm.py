@@ -454,8 +454,8 @@ class LCZAlgorithm(QgsProcessingAlgorithm):
                     figures.notify({"tool": self.displayName(), "func": self.spec["func"],
                                     "figures": figure_outputs,
                                     "report": report if report and os.path.exists(report) else ""})
-                except Exception:  # the figure is already on disk; a viewer problem must not fail the run
-                    pass
+                except Exception as exc:  # the figure is already on disk; a viewer problem must not fail the run
+                    feedback.pushInfo(tr("Figure viewer unavailable: %s") % exc)
             return results
         finally:
             shutil.rmtree(workdir, ignore_errors=True)
